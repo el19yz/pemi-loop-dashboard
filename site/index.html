@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pemi Loop conditions</title>
+<meta name="claude:search" content="Prototype dashboard of recent hiker trail-condition reports around a White Mountains backpacking loop. An interactive map colours loop sections by reported traction, snowshoe and stream-crossing needs, with a weather timeline that filters reports by age and an elevation profile. Hovering a route shows a summary of the report.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#14171c,#e8eaee);--mut:light-dark(#5d6470,#9aa3b0);--line:light-dark(#e3e6ea,#262b33);--panel:light-dark(#f6f7f9,#151a21);--acc:#e6261f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px 18px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:30px;line-height:1.05;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mut);font-size:13px}
+.kpis{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px}
+.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:8px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.ctl label{display:flex;gap:6px;align-items:center}
+select,input[type=range]{font:inherit;font-size:16px}
+select{padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#tl{padding:6px 18px 4px;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;align-items:center}#tl svg{width:100%;height:170px;display:block;user-select:none}.tleg{font-size:12px;color:var(--mut);display:grid;gap:3px}.tleg i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle}@media(max-width:600px){#tl{grid-template-columns:minmax(0,1fr)}}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#map{height:620px;background:light-dark(#f3f1ea,#11161c)}
+#side{border-left:1px solid var(--line);height:620px;overflow:auto;padding:10px 14px}
+#prof{padding:4px 18px 10px}#prof svg{width:100%;height:130px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:18px;height:5px;margin-right:4px;vertical-align:middle;border-radius:2px}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;background:var(--panel);cursor:pointer}
+.card.on{outline:2px solid var(--acc)}
+.card h4{margin:0;font-size:14px}.card .m{font-size:12px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.tag{font-size:11px;padding:1px 6px;border-radius:9px;color:#111}
+.tip{max-width:360px;font:13px/1.4 Figtree,system-ui,sans-serif}
+.tip h4{margin:0 0 2px;font-size:14px}.tip dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:1px 8px}.tip dt{color:#666}.tip dd{margin:0}
+.leaflet-tooltip.tip{white-space:normal;width:360px}
+.raw dt{font-weight:600;margin-top:6px}.raw dd{margin:0;white-space:pre-wrap}
+.inf{font-size:11px;color:#a15c00;font-weight:600}
+.fresh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px;font-size:14px;font-weight:600;color:var(--acc)}
+.fresh .btn{display:inline-block;padding:6px 12px;border-radius:6px;background:var(--acc);color:#fff;text-decoration:none;min-height:32px}
+.fresh.ok{color:var(--mut);font-weight:400;opacity:.65}.fresh.ok .btn{background:transparent;color:var(--mut);border:1px solid var(--line)}
+details{padding:8px 18px;font-size:13px;color:var(--mut)}
+button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<h1>Pemi Loop conditions, last 30 days</h1>
+<div class="sub" id="sub">Loading snapshot…</div>
+<div id="fresh" class="fresh"><span id="freshTxt"></span></div>
+<div class="kpis" id="kpis"></div>
+</header>
+<div class="ctl">
+<label>Colour by <select id="mode"><option value="traction">Traction</option><option value="flotation">Flotation (snowshoes)</option><option value="water">Water crossings</option><option value="age">Report age</option></select></label>
+<label>Loop section shows <select id="agg"><option value="latest">latest report</option><option value="max">worst report</option></select></label>
+<label><input type="checkbox" id="adj" checked> adjacent reports</label>
+<label><input type="checkbox" id="ctx"> nearby (≤10 km) listings</label>
+<div class="legend" id="legend"></div>
+</div>
+<div id="tl"><div id="tlsvg"></div><div class="tleg"><b>Ridge weather (Lafayette, model)</b>
+<div><i style="background:#b3261e"></i>daily max °F</div><div><i style="background:#5c6bc0"></i>daily min °F</div>
+<div><i style="background:#1e88e5;height:10px"></i>precip falling as snow (in, water)</div><div><i style="background:#00a05a;height:10px"></i>precip falling as rain</div>
+<div><i style="background:#e6261f;height:10px;width:10px;border-radius:50%"></i>reports that day</div><div style="color:#e6261f">Drag the red handle to set how many days of reports to show.</div></div></div>
+<main><div id="map"></div><aside id="side"></aside></main>
+<div id="prof"></div>
+<details><summary>Data sources and assumptions</summary>
+<p>Reports: newenglandtrailconditions.com NH page, refreshed on request (last 30 days), reports that touch loop peaks or adjacent peaks (Zealand, Owl's Head, North Twin, Shoal Pond). Verbatim text is shown in the side panel; summaries and the traction, flotation and water codes are Claude's reading of each post. Surface conditions and "Recommended equipment" are the site's own structured fields.</p>
+<p>Routes: drawn by routing through OpenStreetMap trails between the peaks and trailheads in each report's trail list. Every route is inferred from the listed trails; ones marked <span class="inf">inferred</span> have extra ambiguity (direction, bushwhacks, turnaround points). Road walks and the bike path are not drawn. Loop line, peak, parking and slow-section markers: your CalTopo export (28.8 mi).</p>
+<p>Weather: Open-Meteo model output (not observations), daily, at Mt Lafayette (5,250 ft, elevation-adjusted) and Lincoln Woods. Model summit wind is known to under-read.</p>
+<p>No basemap: this page cannot load map tiles from outside servers; gray lines are OSM trails.</p>
+</details>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const C={traction:['#b5de2b','#35b779','#26828e','#3e4989'],flotation:['#cfd8dc','#90caf9','#1e88e5','#0d3c8c'],water:['#cfd8dc','#80cbc4','#00796b']};
+const LAB={traction:['bare boots OK','light spikes','sharp spikes','crampons used'],flotation:['no snow issue','drifts, not needed','snowshoes would help','snowshoes needed'],water:['easy','icy rocks / care','wade or high water']};
+const NONE='#9aa0a6';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let TODAY=new Date();
+const age=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((TODAY-new Date(y,m-1,dd))/864e5)};
+const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+let D,map,layers={},sel=null;
+const st={mode:'traction',agg:'latest',days:30,adj:true,ctx:false};
+const col=(r,mode)=>{if(mode==='age'){const a=Math.min(30,Math.max(0,age(r.date)));return `hsl(215,35%,${18+a*2.2}%)`}const v=r[mode];return v==null?NONE:C[mode][v]};
+const vis=r=>age(r.date)<=st.days&&(st.adj||r.cat!=='adjacent');
+function tip(r){
+ const v=(k)=>r[k]==null?'not stated':LAB[k][r[k]];
+ return `<div class="tip"><h4>${esc(r.peaks)}</h4><div>${esc(fmt(r.date))} · ${esc(r.author)} · ${esc(r.cat==='section'?'covers loop section':r.cat==='peak'?'reaches loop peak by side trail':'adjacent')}${r.conf==='inferred'?' · <span class="inf">route inferred</span>':''}</div>
+ <p style="margin:4px 0">${esc(r.summary)}</p><dl>
+ <dt>Trails</dt><dd>${esc(r.trails)}</dd>
+ <dt>Traction</dt><dd>${esc(v('traction'))} (site: ${esc(r.raw['Recommended Equipment']||'none listed')})</dd>
+ <dt>Flotation</dt><dd>${esc(v('flotation'))}</dd>
+ <dt>Snow</dt><dd>${esc(r.snow)}</dd>
+ <dt>Surface</dt><dd>${esc(r.raw['Surface Conditions'])}</dd>
+ <dt>Water</dt><dd>${esc(r.water_txt||'not stated')}</dd>
+ <dt>Access</dt><dd>${esc(r.access||'not stated')}</dd>
+ <dt>Maintenance</dt><dd>${esc(r.maint||'none noted')}</dd>
+ ${r.slow.length?`<dt>Slow sections</dt><dd>${esc(r.slow.join('; '))}</dd>`:''}
+ ${r.note?`<dt>Note</dt><dd>${esc(r.note)}</dd>`:''}</dl></div>`}
+function segVal(s){
+ const rs=s.reports.map(id=>D.byId[id]).filter(vis);
+ if(!rs.length)return null;
+ if(st.mode==='age'||st.agg==='latest'){rs.sort((a,b)=>b.date.localeCompare(a.date));for(const r of rs){if(st.mode==='age'||r[st.mode]!=null)return r}return rs[0]}
+ let best=null;for(const r of rs)if(r[st.mode]!=null&&(!best||r[st.mode]>best[st.mode]))best=r;return best||rs[0]}
+function segTip(s){
+ const full=s.reports.map(id=>D.byId[id]).filter(vis).sort((a,b)=>b.date.localeCompare(a.date));
+ const part=s.partial.map(id=>D.byId[id]).filter(vis).sort((a,b)=>b.date.localeCompare(a.date));
+ const row=r=>`<li>${esc(fmt(r.date))}: ${esc(r.peaks)} · traction <b>${esc(r.traction==null?'n/s':LAB.traction[r.traction])}</b> · flotation <b>${esc(r.flotation==null?'n/s':LAB.flotation[r.flotation])}</b></li>`;
+ return `<div class="tip"><h4>${esc(s.name)}</h4><div>mile ${s.mi0}–${s.mi1} on your line (CW)</div>
+ <b>Reports covering this section (${full.length})</b><ul style="margin:2px 0;padding-left:16px">${full.slice(0,6).map(row).join('')||'<li>none in window</li>'}</ul>
+ ${part.length?`<b>Side-trail reports touching only part of this section (${part.length})</b><ul style="margin:2px 0;padding-left:16px">${part.slice(0,4).map(row).join('')}</ul>`:''}</div>`}
+function legend(){
+ const m=st.mode;$('legend').innerHTML=m==='age'?'<span><i style="background:hsl(215,35%,18%)"></i>today → <i style="background:hsl(215,35%,84%)"></i>30 days old</span>':C[m].map((c,i)=>`<span><i style="background:${c}"></i>${esc(LAB[m][i])}</span>`).join('')+`<span><i style="background:${NONE}"></i>not stated / no report</span>`}
+function draw(){
+ legend();
+ for(const k in layers)layers[k].clearLayers();
+ for(const r of D.reports){ if(!vis(r))continue;
+  const a=age(r.date),op=Math.max(.15,1-a/30);
+  for(const l of r.lines){const pl=L.polyline(l,{color:col(r,st.mode),weight:sel===r.id?7:3,opacity:sel===r.id?1:op,dashArray:r.conf==='inferred'?'6 5':null});
+   pl.bindTooltip(tip(r),{sticky:true,className:'tip'});pl.on('click',()=>pick(r.id));pl.addTo(layers.rep)}}
+ for(const s of D.loop){const r=segVal(s);
+  const c=r?col(r,st.mode):NONE;
+  L.polyline(s.c,{color:'#000',weight:11,opacity:.35}).addTo(layers.loop);
+  const pl=L.polyline(s.c,{color:c,weight:7,opacity:1}).addTo(layers.loop);
+  pl.bindTooltip(segTip(s),{sticky:true,className:'tip'})}
+ if(st.ctx)for(const c of D.context){if(age(c.date)>st.days)continue;
+  L.circleMarker([c.lat,c.lon],{radius:5,color:'#555',weight:1,fillColor:'#bbb',fillOpacity:.7}).bindTooltip(`<div class="tip"><h4>${esc(c.title)}</h4>${esc(fmt(c.date))} · ${c.km} km from loop<br>Surface (truncated on listing): ${esc(c.surface)}<br><i>Listing only; full report not parsed yet.</i></div>`,{className:'tip'}).addTo(layers.ctx)}
+ list();tl();prof();kpis()}
+function list(){
+ const rs=D.reports.filter(vis).sort((a,b)=>b.date.localeCompare(a.date));
+ if(sel){const r=D.byId[sel];const raw=Object.entries(r.raw).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('');
+  $('side').innerHTML=`<button id="back">← all reports</button><h3 style="margin:8px 0 2px">${esc(r.peaks)}</h3><div class="m">${esc(fmt(r.date))} · ${esc(r.author)} · <a href="${esc(r.url)}" target="_blank" rel="noopener">original post</a></div>${tip(r).replace('class="tip"','')}<h4>Verbatim post</h4><dl class="raw">${raw}</dl>`;
+  $('back').onclick=()=>pick(null);return}
+ $('side').innerHTML=`<div class="m">${rs.length} reports in window. Hover a card to highlight its route; click for the full post.</div>`+rs.map(r=>`<div class="card" data-id="${esc(r.id)}"><h4>${esc(r.peaks)}</h4><div class="m">${esc(fmt(r.date))} · ${esc(r.cat==='section'?'loop section':r.cat==='peak'?'loop peak':'adjacent')}${r.slow.length?' · slow section':''}</div><div class="tags">${['traction','flotation','water'].map(k=>`<span class="tag" style="background:${r[k]==null?'#ddd':C[k][r[k]]};color:${r[k]!=null&&r[k]>=2?'#fff':'#111'}">${k}: ${esc(r[k]==null?'n/s':LAB[k][r[k]])}</span>`).join('')}</div><div style="font-size:13px">${esc(r.summary)}</div></div>`).join('');
+ for(const el of $('side').querySelectorAll('.card')){el.onclick=()=>pick(el.dataset.id);
+  el.onmouseenter=()=>hl(el.dataset.id);el.onmouseleave=()=>hl(null)}}
+function hl(id){layers.hl.clearLayers();if(!id)return;for(const l of D.byId[id].lines)L.polyline(l,{color:'#e6261f',weight:6}).addTo(layers.hl)}
+function pick(id){sel=id;draw();if(id){const b=L.latLngBounds(D.byId[id].lines.flat());map.fitBounds(b,{padding:[30,30]})}}
+function tl(){
+ const el=$('tlsvg'),W=el.clientWidth||800,H=170,w=D.weather,R=w.ridge;
+ const idx=R.time.map((d,i)=>i).filter(i=>age(R.time[i])<=30);
+ const T=idx.map(i=>R.time[i]),n=T.length,L0=34,bw=(W-L0-6)/n,X=i=>L0+i*bw;
+ const tvals=idx.flatMap(i=>[R.tmax[i],R.tmin[i]]),tlo=Math.floor(Math.min(...tvals,0)/10)*10,thi=Math.ceil(Math.max(...tvals,40)/10)*10;
+ const tTop=8,tBot=82,ty=t=>tBot-(t-tlo)/(thi-tlo)*(tBot-tTop);
+ const pmx=Math.max(.5,...idx.map(i=>R.precip[i])),pTop=92,pBot=140,py=v=>pBot-v/pmx*(pBot-pTop);
+ const cnt={};for(const r of D.reports)if(st.adj||r.cat!=='adjacent')cnt[r.date]=(cnt[r.date]||0)+1;
+ const ti=T.findIndex(d=>age(d)<=0),todayX=ti<0?W:X(ti);
+ const ws=T.findIndex(d=>age(d)<=st.days),wx=X(Math.max(0,ws));
+ let s=`<svg viewBox="0 0 ${W} ${H}" id="tls" style="touch-action:none">`;
+ s+=`<rect x="${todayX}" y="0" width="${W-todayX}" height="${H-14}" fill="rgba(120,120,120,.14)"/>`;
+ s+=`<rect x="${wx}" y="0" width="${todayX-wx}" height="${H-14}" fill="rgba(230,38,31,.08)"/>`;
+ for(let t=tlo;t<=thi;t+=10){const yy=ty(t);s+=`<line x1="${L0}" x2="${W}" y1="${yy}" y2="${yy}" stroke="rgba(127,127,127,.25)"/><text x="${L0-4}" y="${yy+3}" font-size="10" text-anchor="end" fill="currentColor">${t}°</text>`}
+ s+=`<line x1="${L0}" x2="${W}" y1="${ty(32)}" y2="${ty(32)}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3" opacity=".8"/>`;
+ s+=`<text x="${L0-4}" y="${pTop+4}" font-size="10" text-anchor="end" fill="currentColor">${pmx.toFixed(1)}"</text><text x="${L0-4}" y="${pBot}" font-size="10" text-anchor="end" fill="currentColor">0</text><line x1="${L0}" x2="${W}" y1="${pBot}" y2="${pBot}" stroke="rgba(127,127,127,.4)"/>`;
+ idx.forEach((i,k)=>{const x=X(k),liq=R.precip[i],rn=Math.min(R.rain[i],liq);
+  s+=`<rect x="${x+1}" y="${py(liq)}" width="${Math.max(1,bw-2)}" height="${(liq-rn)/pmx*(pBot-pTop)}" fill="#1e88e5"/><rect x="${x+1}" y="${py(rn)}" width="${Math.max(1,bw-2)}" height="${rn/pmx*(pBot-pTop)}" fill="#00a05a"/>`;
+  if(cnt[T[k]])s+=`<circle cx="${x+bw/2}" cy="${pBot+8}" r="${Math.min(6,2+cnt[T[k]])}" fill="#e6261f"/>`;
+  if(k%3===0||k===ti)s+=`<text x="${x+bw/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="currentColor">${esc(fmt(T[k]))}</text>`;});
+ const line=(arr,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${idx.map((i,k)=>`${X(k)+bw/2},${ty(arr[i])}`).join(' ')}"/>`;
+ s+=line(R.tmax,'#b3261e')+line(R.tmin,'#5c6bc0');
+ s+=`<line x1="${todayX}" x2="${todayX}" y1="0" y2="${H-14}" stroke="currentColor" stroke-width="2"/><text x="${todayX+4}" y="10" font-size="11" font-weight="600" fill="currentColor">forecast →</text><text x="${todayX-4}" y="10" font-size="11" font-weight="600" text-anchor="end" fill="currentColor">← past</text>`;
+ s+=`<g id="hnd" style="cursor:ew-resize"><line x1="${wx}" x2="${wx}" y1="0" y2="${H-14}" stroke="#e6261f" stroke-width="3"/><rect x="${wx-7}" y="${(H-14)/2-14}" width="14" height="28" rx="4" fill="#e6261f"/></g>`;
+ s+=`<rect id="hit" x="${L0}" y="0" width="${todayX-L0}" height="${H}" fill="transparent" style="cursor:ew-resize"/></svg>`;
+ el.innerHTML=s;TLG={W,L0,bw,n,ti,T};}
+let TLG=null,TLdrag=false;
+function tlFrom(e){const el=$('tlsvg'),g=TLG;if(!g)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)*g.W/r.width;const k=Math.max(0,Math.min(g.ti<0?g.n-1:g.ti-1,Math.floor((x-g.L0)/g.bw)));const d=Math.max(1,Math.min(30,age(g.T[k])));if(d!==st.days){st.days=d;draw()}}
+function tlBind(){const el=$('tlsvg');
+ el.addEventListener('pointerdown',e=>{if(e.target.id==='hit'||e.target.closest('#hnd')){TLdrag=true;el.setPointerCapture(e.pointerId);tlFrom(e);e.preventDefault()}});
+ el.addEventListener('pointermove',e=>{if(TLdrag)tlFrom(e)});
+ const end=()=>{TLdrag=false};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+
+function prof(){
+ const el=$('prof'),W=el.clientWidth-36||800,H=130,P=D.caltopo.profile,mm=P[P.length-1][0];
+ const e=P.map(p=>p[1]),lo=Math.min(...e),hi=Math.max(...e),x=m=>m/mm*W,y=v=>H-18-(v-lo)/(hi-lo)*(H-34);
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ for(const sg of D.loop){const r=segVal(sg),c=r?col(r,st.mode):NONE;s+=`<rect x="${x(sg.mi0)}" y="${H-16}" width="${x(sg.mi1)-x(sg.mi0)}" height="8" fill="${c}"/>`}
+ s+=`<polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${P.map(p=>`${x(p[0])},${y(p[1])}`).join(' ')}"/>`;
+ for(const sg of D.loop.slice(1))s+=`<text x="${x(sg.mi0)}" y="12" font-size="10" text-anchor="middle" fill="currentColor">${esc(sg.name.split(' → ')[0])}</text><line x1="${x(sg.mi0)}" x2="${x(sg.mi0)}" y1="15" y2="${H-18}" stroke="#999" stroke-dasharray="2 3"/>`;
+ s+=`<text x="0" y="${H}" font-size="10" fill="#888">Elevation profile along your CalTopo line (CW), ${Math.round(lo*3.281)}–${Math.round(hi*3.281)} ft, ${mm.toFixed(1)} mi; bottom bar = section colour</text></svg>`;el.innerHTML=s}
+function kpis(){
+ const rs=D.reports.filter(vis),on=rs.filter(r=>r.cat!=='adjacent');
+ const latest=on.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+ const t=Math.max(...on.filter(r=>age(r.date)<=7&&r.traction!=null).map(r=>r.traction),-1);
+ const f=Math.max(...on.filter(r=>age(r.date)<=7&&r.flotation!=null).map(r=>r.flotation),-1);
+ $('kpis').innerHTML=[[on.length,'loop reports in window'],[latest?fmt(latest.date):'—','latest loop report'],[t<0?'—':LAB.traction[t],'max traction, last 7 days'],[f<0?'—':LAB.flotation[f],'max flotation signal, last 7 days'],['0 of 6','water sources confirmed in window']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
+async function init(){
+ const res=await fetch('data.json');D=await res.json();D.byId=Object.fromEntries(D.reports.map(r=>[r.id,r]));{const [y,m,d]=D.generated.split('-').map(Number);TODAY=new Date(y,m-1,d)}
+ {const t=D.scraped_at?new Date(D.scraped_at):null,h=t?(Date.now()-t)/36e5:1e9;$('freshTxt').textContent=t?`Reports last refreshed ${t.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${h<1?'under an hour':Math.round(h)+' h'} ago)`:'Refresh time unknown';$('fresh').className='fresh'+(h<24?' ok':'')}
+ $('sub').textContent=`${D.reports.length} reports, ${fmt(D.window[0])} to ${fmt(D.window[1])} · newenglandtrailconditions.com · prototype`;
+ map=L.map('map',{zoomSnap:.25,preferCanvas:false}).setView([44.14,-71.58],11.5);
+ map.attributionControl.addAttribution('Trails © OpenStreetMap contributors · loop: your CalTopo export');
+ const bg=L.layerGroup().addTo(map);for(const w of D.bg)L.polyline(w.c,{color:'#9a9a9a',weight:1,opacity:.6,interactive:false}).addTo(bg);
+ const pg=L.layerGroup().addTo(map);for(const p of D.caltopo.polys)L.polygon(p.c,{color:'#7b1fa2',weight:1.5,dashArray:'4 4',fillOpacity:.06}).bindTooltip(`Slow section: ${esc(p.t)}`).addTo(pg);
+ layers.loop=L.layerGroup().addTo(map);layers.rep=L.layerGroup().addTo(map);layers.ctx=L.layerGroup().addTo(map);layers.hl=L.layerGroup().addTo(map);
+ const mk=L.layerGroup().addTo(map);
+ for(const m of D.caltopo.markers){const park=m.sym==='circle-p',x=m.sym==='circle-x';
+  L.circleMarker([m.lat,m.lon],{radius:park?7:5,color:'#fff',weight:2,fillColor:park?'#0a5cff':x?'#00796b':m.sym==='pin'?'#7b1fa2':'#14171c',fillOpacity:1}).bindTooltip(`<b>${esc(m.t)}</b>${m.desc?'<br>'+esc(m.desc):''}`,{permanent:!park&&m.sym==='point',direction:'right',className:'',opacity:.85}).addTo(mk)}
+ for(const w of D.water)L.circleMarker([w.lat,w.lon],{radius:7,color:w.status.startsWith('unsure')?'#00796b':'#0a5cff',weight:2,dashArray:w.status.startsWith('unsure')?'2 2':null,fillColor:'#fff',fillOpacity:.9}).bindTooltip(`<div class="tip"><h4>Water: ${esc(w.n)}</h4>Status: <b>${esc(w.status)}</b><br>${esc(w.note)}</div>`,{className:'tip'}).addTo(mk);
+ for(const [id,k] of [['mode','mode'],['agg','agg']])$(id).onchange=e=>{st[k]=e.target.value;draw()};
+$('adj').onchange=e=>{st.adj=e.target.checked;draw()};$('ctx').onchange=e=>{st.ctx=e.target.checked;draw()};
+tlBind();
+ new ResizeObserver(()=>{if(D){tl();prof()}}).observe($('tlsvg'));
+ draw();map.fitBounds(L.latLngBounds(D.loop.flatMap(s=>s.c)),{padding:[10,10]})}
+init().catch(e=>{$('sub').textContent='Failed to load data: '+e})
+}
+</script>
+</body>
+</html>

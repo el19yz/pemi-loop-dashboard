@@ -59,7 +59,7 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <div id="prof"></div>
 <div class="ctl">
 <label>Colour by <select id="mode"><option value="traction">Traction</option><option value="flotation">Flotation</option><option value="water">Water crossings</option><option value="age">Report age</option></select></label>
-<label>Loop section shows <select id="agg"><option value="ewa">recency-weighted average</option><option value="latest">latest report</option><option value="max">worst report</option></select></label>
+<label>Loop section shows <select id="agg"><option value="ewa">Exp-weight avg</option><option value="latest">latest report</option><option value="max">worst report</option></select></label>
 <label><input type="checkbox" id="adj" checked> adjacent reports</label>
 <label><input type="checkbox" id="ctx"> nearby (≤10 km) listings</label>
 <div class="legend" id="legend"></div>
@@ -85,7 +85,7 @@ let TODAY=new Date();
 const age=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((TODAY-new Date(y,m-1,dd))/864e5)};
 const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 let D,map,layers={},sel=null;
-const st={mode:'traction',agg:'ewa',days:30,adj:true,ctx:false};
+const st={mode:'traction',agg:'ewa',days:7,adj:true,ctx:false};
 const col=(r,mode)=>{if(mode==='age'){const a=Math.min(30,Math.max(0,age(r.date)));return `hsl(215,35%,${18+a*2.2}%)`}const v=r[mode];return v==null?NONE:C[mode][v]};
 const vis=r=>age(r.date)<=st.days&&(st.adj||r.cat!=='adjacent');
 function tip(r){
@@ -111,7 +111,7 @@ function segInfo(s,mode=st.mode){
   for(const r of rs){if(r[mode]==null)continue;const w=Math.pow(.5,Math.max(0,age(r.date))/h);sw+=w;sx+=w*r[mode];n++}
   if(!n)return {c:NONE,txt:'not stated',r:null};
   const v=sx/sw,k=Math.round(v);
-  return {c:C[mode][k],txt:`${LAB[mode][k]} (weighted avg ${v.toFixed(2)} from ${n} report${n>1?'s':''}, half-life ${h.toFixed(1)} d)`,r:null}}
+  return {c:C[mode][k],txt:`${LAB[mode][k]} (weighted avg ${v.toFixed(2)})`,r:null}}
  const r=segVal(s,mode);
  return {c:col(r,mode),txt:(mode==='age'?age(r.date)+' days old':(r[mode]==null?'not stated':LAB[mode][r[mode]]))+` (${fmt(r.date)})`,r}}
 function segVal(s,mode=st.mode){
@@ -122,8 +122,8 @@ function segVal(s,mode=st.mode){
 function segTip(s){
  const full=s.reports.map(id=>D.byId[id]).filter(vis).sort((a,b)=>b.date.localeCompare(a.date));
  const row=r=>`<li>${esc(fmt(r.date))}: ${esc(r.peaks)} · traction <b>${esc(r.traction==null?'n/s':LAB.traction[r.traction])}</b> · flotation <b>${esc(r.flotation==null?'n/s':LAB.flotation[r.flotation])}</b></li>`;
- return `<div class="tip"><h4>${esc(s.name)}</h4><div>mile ${s.mi0}–${s.mi1} on your line (CW)</div><div>Colour (${esc(st.mode)}): <b>${esc(segInfo(s).txt)}</b></div>
- <b>Reports covering this section (${full.length})</b><ul style="margin:2px 0;padding-left:16px">${full.slice(0,6).map(row).join('')||'<li>none in window</li>'}</ul>
+ return `<div class="tip"><h4>${esc(s.name)}</h4><div>Colour (${esc(st.mode)}): <b>${esc(segInfo(s).txt)}</b></div>
+ <b>Reports (${full.length})</b><ul style="margin:2px 0;padding-left:16px">${full.slice(0,6).map(row).join('')||'<li>none in window</li>'}</ul>
  </div>`}
 function legend(){
  const m=st.mode;$('legend').innerHTML=m==='age'?'<span><i style="background:hsl(215,35%,18%)"></i>today → <i style="background:hsl(215,35%,84%)"></i>30 days old</span>':C[m].map((c,i)=>`<span><i style="background:${c}"></i>${esc(LAB[m][i])}</span>`).join('')+`<span><i style="background:${NONE}"></i>not stated / no report</span>`}

@@ -1,7 +1,7 @@
 # Pemi Loop conditions dashboard
 
 Static dashboard of recent trail reports, weather and route coverage for the Pemigewasset Loop
-(White Mountains, NH). Served by GitHub Pages from `site/` (`index.html` + `data.json`).
+(White Mountains, NH). Live at https://el19yz.github.io/pemi-loop-dashboard/ (GitHub Pages, serving `site/`: `index.html` and `data.json`).
 
 Trip-report text comes from [New England Trail Conditions](https://www.newenglandtrailconditions.com/nh/);
 each report links to its original post. Weather from [Open-Meteo](https://open-meteo.com/).

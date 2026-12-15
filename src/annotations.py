@@ -250,3 +250,15 @@ r("84014",["TH_OBP","LHAY","LINCOLN"],
 r("84010",["TH_BASIN","LIB_TENT","LIBERTY","FLUME"],
   "Liberty/Flume. Bare boots to campsite, Hillsound spikes above; author went ankle-deep once on a thin-iced rock.",
   1,0,1,"All rock-hoppable, some rocks thinly iced.","Plenty of room at Basin lot.","One large spruce blowdown between Liberty and Flume; bushwhack around it exists.","Trace snow.")
+
+# --- automatic annotations (src/auto_annotate.py); manual entries above always win
+R_MANUAL = dict(R); EXCLUDE_MANUAL = set(EXCLUDE)
+import json as _json, os as _os
+if _os.path.exists('raw/annotations_auto.json'):
+    _auto = _json.load(open('raw/annotations_auto.json'))
+    for _k, _v in _auto.get('R', {}).items():
+        if _k not in R_MANUAL and _k not in EXCLUDE_MANUAL: R[_k] = _v
+    EXCLUDE |= set(_auto.get('exclude', [])) - set(R_MANUAL)
+    PENDING = {k: v for k, v in _auto.get('pending', {}).items() if k not in R and k not in EXCLUDE}
+else:
+    PENDING = {}

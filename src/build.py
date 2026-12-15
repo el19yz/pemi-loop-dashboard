@@ -3,16 +3,13 @@ sys.path.insert(0, 'src')
 from graph import G, hav
 from annotations import R, WP
 
-osm=json.load(open('raw/osm.json'))
-reports=json.load(open('raw/reports_f.json'))
-g=G(osm['ways'])
 
 def iso(s):
     return datetime.datetime.strptime(re.sub(r'^\w+, ','',s.strip()),'%B %d, %Y').date().isoformat()
 
-out=[]; problems=[]
-for rep in reports:
-    a=R[rep['id']]
+def route(rep, a, g, verbose=False):
+    """Route one report through the trail graph. Returns (lines, metres, problems)."""
+    problems=[]
     trails=[t for t in re.split(r',',rep.get('Trails','')) if t.strip()]
     allowed=g.resolve(trails)
     if any('bike' in t.lower() for t in trails) or a['route'][0] in ('TH_BASIN',): allowed.add('Franconia Notch Bike Path')
@@ -41,13 +38,23 @@ for rep in reports:
         p,d=g.path(n1,n2,allowed)
         if p is None: problems.append((rep['id'],w1+'->'+w2,'nopath')); continue
         lines.append([list(x) for x in p]); total+=d
-        if '-v' in sys.argv: print('   ',rep['id'],w1,w2,round(d/1000,2))
-    rec=dict(id=rep['id'], date=iso(rep['Date of Hike']), submitted=rep.get('submitted'),
-             author=rep.get('Name',''), peaks=rep.get('Peaks','').replace(', NH',''),
-             trails=rep.get('Trails',''), raw={k:rep.get(k,'') for k in ['Parking/Access Road Notes','Surface Conditions','Recommended Equipment','Water Crossing Notes','Trail Maintenance Notes','Comments']},
-             url='https://www.newenglandtrailconditions.com/nh/viewreport.php?entryid='+rep['id'],
-             lines=lines, km=round(total/1000,1), **{k:v for k,v in a.items() if k not in ('route','trails_override')})
-    out.append(rec)
-for p in problems: print('PROBLEM',p)
-for o in out: print(o['id'],o['date'],o['km'],'km',o['peaks'][:50])
-json.dump(out,open('reports_annot.json','w'))
+        if verbose: print('   ',rep['id'],w1,w2,round(d/1000,2))
+    return lines, total, problems
+
+if __name__=='__main__':
+    osm=json.load(open('raw/osm.json'))
+    reports=json.load(open('raw/reports_f.json'))
+    g=G(osm['ways'])
+    out=[]; problems=[]
+    for rep in reports:
+        a=R[rep['id']]
+        lines,total,pr=route(rep,a,g,'-v' in sys.argv); problems+=pr
+        rec=dict(id=rep['id'], date=iso(rep['Date of Hike']), submitted=rep.get('submitted'),
+                 author=rep.get('Name',''), peaks=rep.get('Peaks','').replace(', NH',''),
+                 trails=rep.get('Trails',''), raw={k:rep.get(k,'') for k in ['Parking/Access Road Notes','Surface Conditions','Recommended Equipment','Water Crossing Notes','Trail Maintenance Notes','Comments']},
+                 url='https://www.newenglandtrailconditions.com/nh/viewreport.php?entryid='+rep['id'],
+                 lines=lines, km=round(total/1000,1), **{k:v for k,v in a.items() if k not in ('route','trails_override')})
+        out.append(rec)
+    for p in problems: print('PROBLEM',p)
+    for o in out: print(o['id'],o['date'],o['km'],'km',o['peaks'][:50])
+    json.dump(out,open('reports_annot.json','w'))

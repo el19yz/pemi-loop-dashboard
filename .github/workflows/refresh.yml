@@ -24,10 +24,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Refresh report listing (nearby reports)
+      - name: Install Anthropic SDK
         if: github.event_name != 'push'
-        continue-on-error: true   # site may refuse the runner; the build still uses the stored listing
-        run: python3 -I src/scrape_listing.py
+        run: pip install --quiet "anthropic>=0.80"
+      - name: Scrape new reports
+        if: github.event_name != 'push'
+        continue-on-error: true   # if the site refuses the runner, the build still uses stored data
+        run: python3 -I src/scrape.py
+      - name: Annotate new reports (rules, then Claude Haiku for the rest)
+        if: github.event_name != 'push'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional; without it, unclear reports are listed as pending
+        run: python3 -I src/auto_annotate.py
       - name: Weather + rebuild site/data.json
         if: github.event_name != 'push'
         run: python3 -I src/refresh.py build

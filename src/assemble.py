@@ -114,6 +114,10 @@ water=[
 wx=json.load(open('weather.json'))
 import os
 scraped=open('raw/scraped_at.txt').read().strip() if os.path.exists('raw/scraped_at.txt') else None
-data=dict(scraped_at=scraped,caltopo=extra_ct,generated=TODAY.isoformat(),window=[CUT,max((r['date'] for r in reps),default=CUT)],loop=loop,reports=reps,context=ctx,bg=bg,peaks=pk,water=water,weather=wx)
+from annotations import PENDING
+_store={r['id']:r for r in json.load(open('raw/reports.json'))}
+pending=[dict(id=k,reason=v,peaks=_store[k].get('Peaks','').replace(', NH',''),date=pdate(_store[k]['Date of Hike']),
+              url='https://www.newenglandtrailconditions.com/nh/viewreport.php?entryid='+k) for k,v in PENDING.items() if k in _store]
+data=dict(pending=pending,scraped_at=scraped,caltopo=extra_ct,generated=TODAY.isoformat(),window=[CUT,max((r['date'] for r in reps),default=CUT)],loop=loop,reports=reps,context=ctx,bg=bg,peaks=pk,water=water,weather=wx)
 s=json.dumps(data,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 open('data.json','w').write(s); print(len(s)//1024,'KB')

@@ -37,6 +37,7 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;bord
 .leaflet-tooltip.tip{white-space:normal;width:360px}
 .raw dt{font-weight:600;margin-top:6px}.raw dd{margin:0;white-space:pre-wrap}
 .inf{font-size:11px;color:#a15c00;font-weight:600}
+.pend{font-size:12px;font-weight:400;margin-top:4px}.pend a{color:inherit}
 .fresh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px;font-size:14px;font-weight:600;color:var(--acc)}
 .fresh .btn{display:inline-block;padding:6px 12px;border-radius:6px;background:var(--acc);color:#fff;text-decoration:none;min-height:32px}
 .fresh.ok{color:var(--mut);font-weight:400;opacity:.65}.fresh.ok .btn{background:transparent;color:var(--mut);border:1px solid var(--line)}
@@ -48,7 +49,7 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <header>
 <h1>Pemi Loop conditions, last 30 days</h1>
 <div class="sub" id="sub">Loading snapshot…</div>
-<div id="fresh" class="fresh"><span id="freshTxt"></span></div>
+<div id="fresh" class="fresh"><span id="freshTxt"></span> <a id="refBtn" class="btn" href="__REPO_URL__/actions/workflows/refresh.yml" target="_blank" rel="noopener" title="Opens the refresh workflow on GitHub. Click &quot;Run workflow&quot; there (repo owner only); the site updates in a few minutes.">Refresh</a><div id="pendTxt" class="pend"></div></div>
 <div class="kpis" id="kpis"></div>
 </header>
 <div class="ctl">
@@ -87,7 +88,7 @@ const col=(r,mode)=>{if(mode==='age'){const a=Math.min(30,Math.max(0,age(r.date)
 const vis=r=>age(r.date)<=st.days&&(st.adj||r.cat!=='adjacent');
 function tip(r){
  const v=(k)=>r[k]==null?'not stated':LAB[k][r[k]];
- return `<div class="tip"><h4>${esc(r.peaks)}</h4><div>${esc(fmt(r.date))} · ${esc(r.author)} · ${esc(r.cat==='section'?'covers loop section':r.cat==='peak'?'reaches loop peak by side trail':'adjacent')}${r.conf==='inferred'?' · <span class="inf">route inferred</span>':''}</div>
+ return `<div class="tip"><h4>${esc(r.peaks)}</h4><div>${esc(fmt(r.date))} · ${esc(r.author)} · ${esc(r.cat==='section'?'covers loop section':r.cat==='peak'?'reaches loop peak by side trail':'adjacent')}${r.conf==='inferred'?' · <span class="inf">route inferred</span>':''}${r.auto?' · <span class="inf">auto-annotated</span>':''}</div>
  <p style="margin:4px 0">${esc(r.summary)}</p><dl>
  <dt>Trails</dt><dd>${esc(r.trails)}</dd>
  <dt>Traction</dt><dd>${esc(v('traction'))} (site: ${esc(r.raw['Recommended Equipment']||'none listed')})</dd>
@@ -188,6 +189,7 @@ function kpis(){
 async function init(){
  const res=await fetch('data.json');D=await res.json();D.byId=Object.fromEntries(D.reports.map(r=>[r.id,r]));{const [y,m,d]=D.generated.split('-').map(Number);TODAY=new Date(y,m-1,d)}
  {const t=D.scraped_at?new Date(D.scraped_at):null,h=t?(Date.now()-t)/36e5:1e9;$('freshTxt').textContent=t?`Reports last refreshed ${t.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${h<1?'under an hour':Math.round(h)+' h'} ago)`:'Refresh time unknown';$('fresh').className='fresh'+(h<24?' ok':'')}
+ {const P=D.pending||[];$('pendTxt').innerHTML=P.length?`${P.length} new loop-area report${P.length>1?'s':''} not yet on the map: `+P.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.reason)}">${esc(p.peaks)} (${esc(fmt(p.date))})</a>`).join(', '):''}
  $('sub').textContent=`${D.reports.length} reports, ${fmt(D.window[0])} to ${fmt(D.window[1])} · newenglandtrailconditions.com · prototype`;
  map=L.map('map',{zoomSnap:.25,preferCanvas:false}).setView([44.14,-71.58],11.5);
  map.attributionControl.addAttribution('Trails © OpenStreetMap contributors · loop: your CalTopo export');

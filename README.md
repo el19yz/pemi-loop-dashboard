@@ -9,22 +9,28 @@ Trail geometry from OpenStreetMap contributors.
 
 ## How it updates
 
-`.github/workflows/refresh.yml` runs daily (and on demand from the Actions tab):
+`.github/workflows/refresh.yml` runs daily at 11:00 UTC, on every push, and on demand (the site's
+**Refresh** button opens the workflow page; click **Run workflow**):
 
-1. `src/scrape_listing.py` refreshes the report index (`raw/listing.json`), used for the nearby-reports list.
-2. `src/refresh.py build` fetches weather, re-routes annotated reports, drops reports older than 30 days,
-   and writes `site/data.json`.
-3. The result is committed and deployed to Pages.
+1. `src/scrape.py` fetches the report index and the full text of new loop-area reports
+   (Python port of `src/scrape_snippet.js`; e-mail addresses are not stored).
+2. `src/auto_annotate.py` annotates new reports. Keyword rules handle the clear cases (peaks and
+   trailheads recognised, no negated or conflicting gear statements, route fits the trail graph).
+   The rest go to Claude Haiku 5.5 if the `ANTHROPIC_API_KEY` repository secret is set; otherwise
+   they are listed on the site as "not yet on the map". Results: `raw/annotations_auto.json`.
+   Hand annotations in `src/annotations.py` always take precedence.
+3. `src/refresh.py build` fetches weather, routes reports, drops reports older than 30 days, and
+   writes `site/data.json`, which is committed and deployed to Pages.
 
-New on-loop reports are **not** added automatically: each needs a detailed scrape
-(`src/scrape_snippet.js`, run in a browser) and a hand annotation in `src/annotations.py`
-(route waypoints, traction, water, etc.). Reports without an annotation are left out of the build.
+Automatic annotations are marked "auto-annotated" in the map tooltip and are not reviewed.
+
+Manual commands:
 
 ```
-python3 -I src/refresh.py known        # stored report ids, for scrape_snippet.js
-python3 -I src/refresh.py ingest FILE  # merge browser output into raw/reports.json
-python3 -I src/refresh.py todo         # in-window reports lacking an annotation
-python3 -I src/refresh.py build        # weather + routing + assemble -> site/data.json
+python3 -I src/scrape.py
+python3 -I src/auto_annotate.py [--no-llm]
+python3 -I src/refresh.py todo     # in-window reports with no annotation
+python3 -I src/refresh.py build
 ```
 
-Requires Python 3.10+ and `curl`; no third-party packages.
+Requires Python 3.10+ and `curl`; `anthropic` only for the Claude step.

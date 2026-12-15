@@ -17,7 +17,7 @@ h1{font-size:30px;line-height:1.05;margin:0 0 4px;font-weight:800}
 .sub{color:var(--mut);font-size:13px}
 .kpis{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px}
 .kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mut)}
-.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:8px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:8px 18px;border-top:1px solid var(--line);font-size:14px}
 .ctl label{display:flex;gap:6px;align-items:center}
 select,input[type=range]{font:inherit;font-size:16px}
 select{padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;bord
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 #map{height:620px;background:light-dark(#f3f1ea,#11161c)}
 #side{border-left:1px solid var(--line);height:620px;overflow:auto;padding:10px 14px}
-#prof{padding:4px 18px 10px}#prof svg{width:100%;height:130px;display:block}
+#prof{padding:4px 18px 10px;border-top:1px solid var(--line)}#prof svg{width:100%;display:block}.plg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);margin-top:4px}.plg b{color:var(--ink);font-weight:600;margin-right:4px}.plg i{display:inline-block;width:14px;height:8px;margin:0 3px 0 6px;vertical-align:middle;border-radius:2px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:18px;height:5px;margin-right:4px;vertical-align:middle;border-radius:2px}
 .card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;background:var(--panel);cursor:pointer}
 .card.on{outline:2px solid var(--acc)}
@@ -52,6 +52,11 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <div id="fresh" class="fresh"><span id="freshTxt"></span> <a id="refBtn" class="btn" href="https://github.com/el19yz/pemi-loop-dashboard/actions/workflows/refresh.yml" target="_blank" rel="noopener" title="Opens the refresh workflow on GitHub. Click &quot;Run workflow&quot; there (repo owner only); the site updates in a few minutes.">Refresh</a><div id="pendTxt" class="pend"></div></div>
 <div class="kpis" id="kpis"></div>
 </header>
+<div id="tl"><div id="tlsvg"></div><div class="tleg"><b>Ridge weather (Lafayette, model)</b>
+<div><i style="background:#b3261e"></i>daily max °F</div><div><i style="background:#5c6bc0"></i>daily min °F</div>
+<div><i style="background:#1e88e5;height:10px"></i>precip falling as snow (in, water)</div><div><i style="background:#00a05a;height:10px"></i>precip falling as rain</div>
+<div><i style="background:#e6261f;height:10px;width:10px;border-radius:50%"></i>reports that day</div><div style="color:#e6261f">Drag the red handle to set how many days of reports to show.</div></div></div>
+<div id="prof"></div>
 <div class="ctl">
 <label>Colour by <select id="mode"><option value="traction">Traction</option><option value="flotation">Flotation (snowshoes)</option><option value="water">Water crossings</option><option value="age">Report age</option></select></label>
 <label>Loop section shows <select id="agg"><option value="latest">latest report</option><option value="max">worst report</option></select></label>
@@ -59,12 +64,7 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <label><input type="checkbox" id="ctx"> nearby (≤10 km) listings</label>
 <div class="legend" id="legend"></div>
 </div>
-<div id="tl"><div id="tlsvg"></div><div class="tleg"><b>Ridge weather (Lafayette, model)</b>
-<div><i style="background:#b3261e"></i>daily max °F</div><div><i style="background:#5c6bc0"></i>daily min °F</div>
-<div><i style="background:#1e88e5;height:10px"></i>precip falling as snow (in, water)</div><div><i style="background:#00a05a;height:10px"></i>precip falling as rain</div>
-<div><i style="background:#e6261f;height:10px;width:10px;border-radius:50%"></i>reports that day</div><div style="color:#e6261f">Drag the red handle to set how many days of reports to show.</div></div></div>
 <main><div id="map"></div><aside id="side"></aside></main>
-<div id="prof"></div>
 <details><summary>Data sources and assumptions</summary>
 <p>Reports: newenglandtrailconditions.com NH page, refreshed on request (last 30 days), reports that touch loop peaks or adjacent peaks (Zealand, Owl's Head, North Twin, Shoal Pond). Verbatim text is shown in the side panel; summaries and the traction, flotation and water codes are Claude's reading of each post. Surface conditions and "Recommended equipment" are the site's own structured fields.</p>
 <p>Routes: drawn by routing through OpenStreetMap trails between the peaks and trailheads in each report's trail list. Every route is inferred from the listed trails; ones marked <span class="inf">inferred</span> have extra ambiguity (direction, bushwhacks, turnaround points). Road walks and the bike path are not drawn. Loop line, peak, parking and slow-section markers: your CalTopo export (28.8 mi).</p>
@@ -100,18 +100,17 @@ function tip(r){
  <dt>Maintenance</dt><dd>${esc(r.maint||'none noted')}</dd>
  ${r.slow.length?`<dt>Slow sections</dt><dd>${esc(r.slow.join('; '))}</dd>`:''}
  ${r.note?`<dt>Note</dt><dd>${esc(r.note)}</dd>`:''}</dl></div>`}
-function segVal(s){
+function segVal(s,mode=st.mode){
  const rs=s.reports.map(id=>D.byId[id]).filter(vis);
  if(!rs.length)return null;
- if(st.mode==='age'||st.agg==='latest'){rs.sort((a,b)=>b.date.localeCompare(a.date));for(const r of rs){if(st.mode==='age'||r[st.mode]!=null)return r}return rs[0]}
- let best=null;for(const r of rs)if(r[st.mode]!=null&&(!best||r[st.mode]>best[st.mode]))best=r;return best||rs[0]}
+ if(mode==='age'||st.agg==='latest'){rs.sort((a,b)=>b.date.localeCompare(a.date));for(const r of rs){if(mode==='age'||r[mode]!=null)return r}return rs[0]}
+ let best=null;for(const r of rs)if(r[mode]!=null&&(!best||r[mode]>best[mode]))best=r;return best||rs[0]}
 function segTip(s){
  const full=s.reports.map(id=>D.byId[id]).filter(vis).sort((a,b)=>b.date.localeCompare(a.date));
- const part=s.partial.map(id=>D.byId[id]).filter(vis).sort((a,b)=>b.date.localeCompare(a.date));
  const row=r=>`<li>${esc(fmt(r.date))}: ${esc(r.peaks)} · traction <b>${esc(r.traction==null?'n/s':LAB.traction[r.traction])}</b> · flotation <b>${esc(r.flotation==null?'n/s':LAB.flotation[r.flotation])}</b></li>`;
  return `<div class="tip"><h4>${esc(s.name)}</h4><div>mile ${s.mi0}–${s.mi1} on your line (CW)</div>
  <b>Reports covering this section (${full.length})</b><ul style="margin:2px 0;padding-left:16px">${full.slice(0,6).map(row).join('')||'<li>none in window</li>'}</ul>
- ${part.length?`<b>Side-trail reports touching only part of this section (${part.length})</b><ul style="margin:2px 0;padding-left:16px">${part.slice(0,4).map(row).join('')}</ul>`:''}</div>`}
+ </div>`}
 function legend(){
  const m=st.mode;$('legend').innerHTML=m==='age'?'<span><i style="background:hsl(215,35%,18%)"></i>today → <i style="background:hsl(215,35%,84%)"></i>30 days old</span>':C[m].map((c,i)=>`<span><i style="background:${c}"></i>${esc(LAB[m][i])}</span>`).join('')+`<span><i style="background:${NONE}"></i>not stated / no report</span>`}
 function draw(){
@@ -119,6 +118,7 @@ function draw(){
  for(const k in layers)layers[k].clearLayers();
  for(const r of D.reports){ if(!vis(r))continue;
   const a=age(r.date),op=Math.max(.15,1-a/30);
+  if(sel===r.id)for(const l of r.lines)L.polyline(l,{color:'#e6261f',weight:12,opacity:.85,interactive:false}).addTo(layers.rep);
   for(const l of r.lines){const pl=L.polyline(l,{color:col(r,st.mode),weight:sel===r.id?7:3,opacity:sel===r.id?1:op,dashArray:r.conf==='inferred'?'6 5':null});
    pl.bindTooltip(tip(r),{sticky:true,className:'tip'});pl.on('click',()=>pick(r.id));pl.addTo(layers.rep)}}
  for(const s of D.loop){const r=segVal(s);
@@ -138,7 +138,7 @@ function list(){
  for(const el of $('side').querySelectorAll('.card')){el.onclick=()=>pick(el.dataset.id);
   el.onmouseenter=()=>hl(el.dataset.id);el.onmouseleave=()=>hl(null)}}
 function hl(id){layers.hl.clearLayers();if(!id)return;for(const l of D.byId[id].lines)L.polyline(l,{color:'#e6261f',weight:6}).addTo(layers.hl)}
-function pick(id){sel=id;draw();if(id){const b=L.latLngBounds(D.byId[id].lines.flat());map.fitBounds(b,{padding:[30,30]})}}
+function pick(id){sel=id;draw()}
 function tl(){
  const el=$('tlsvg'),W=el.clientWidth||800,H=170,w=D.weather,R=w.ridge;
  const idx=R.time.map((d,i)=>i).filter(i=>age(R.time[i])<=30);
@@ -173,13 +173,22 @@ function tlBind(){const el=$('tlsvg');
  const end=()=>{TLdrag=false};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
 
 function prof(){
- const el=$('prof'),W=el.clientWidth-36||800,H=130,P=D.caltopo.profile,mm=P[P.length-1][0];
- const e=P.map(p=>p[1]),lo=Math.min(...e),hi=Math.max(...e),x=m=>m/mm*W,y=v=>H-18-(v-lo)/(hi-lo)*(H-34);
- let s=`<svg viewBox="0 0 ${W} ${H}">`;
- for(const sg of D.loop){const r=segVal(sg),c=r?col(r,st.mode):NONE;s+=`<rect x="${x(sg.mi0)}" y="${H-16}" width="${x(sg.mi1)-x(sg.mi0)}" height="8" fill="${c}"/>`}
+ const el=$('prof'),W=el.clientWidth-36||800,P=D.caltopo.profile,mm=P[P.length-1][0];
+ const B=[['traction','Traction'],['flotation','Flotation'],['water','Water'],['age','Report age']],LW=74,bh=11,gap=3,eh=110;
+ const H=eh+B.length*(bh+gap)+16,PW=W-LW;
+ const e=P.map(p=>p[1]),lo=Math.min(...e),hi=Math.max(...e),x=m=>LW+m/mm*PW,y=v=>eh-4-(v-lo)/(hi-lo)*(eh-22);
+ let s=`<svg viewBox="0 0 ${W} ${H}" style="height:${H}px">`;
  s+=`<polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${P.map(p=>`${x(p[0])},${y(p[1])}`).join(' ')}"/>`;
- for(const sg of D.loop.slice(1))s+=`<text x="${x(sg.mi0)}" y="12" font-size="10" text-anchor="middle" fill="currentColor">${esc(sg.name.split(' → ')[0])}</text><line x1="${x(sg.mi0)}" x2="${x(sg.mi0)}" y1="15" y2="${H-18}" stroke="#999" stroke-dasharray="2 3"/>`;
- s+=`<text x="0" y="${H}" font-size="10" fill="#888">Elevation profile along your CalTopo line (CW), ${Math.round(lo*3.281)}–${Math.round(hi*3.281)} ft, ${mm.toFixed(1)} mi; bottom bar = section colour</text></svg>`;el.innerHTML=s}
+ s+=`<text x="${LW-6}" y="${y(hi)+4}" font-size="10" text-anchor="end" fill="currentColor">${Math.round(hi*3.281)} ft</text><text x="${LW-6}" y="${y(lo)}" font-size="10" text-anchor="end" fill="currentColor">${Math.round(lo*3.281)} ft</text>`;
+ B.forEach(([m,lab],i)=>{const yy=eh+i*(bh+gap);
+  s+=`<text x="${LW-6}" y="${yy+bh-2}" font-size="11" text-anchor="end" fill="currentColor" font-weight="${m===st.mode?700:400}">${lab}</text>`;
+  for(const sg of D.loop){const r=segVal(sg,m),c=r?col(r,m):NONE,v=r?(m==='age'?age(r.date)+' days old':(r[m]==null?'not stated':LAB[m][r[m]])):'no report';
+   s+=`<rect x="${x(sg.mi0)}" y="${yy}" width="${Math.max(1,x(sg.mi1)-x(sg.mi0)-1)}" height="${bh}" fill="${c}"><title>${esc(sg.name)} · ${lab}: ${esc(v)}${r?' ('+esc(fmt(r.date))+')':''}</title></rect>`}
+  if(m===st.mode)s+=`<rect x="${LW-1}" y="${yy-1}" width="${PW+1}" height="${bh+2}" fill="none" stroke="currentColor" stroke-width="1"/>`});
+ for(const sg of D.loop.slice(1))s+=`<text x="${x(sg.mi0)}" y="10" font-size="10" text-anchor="middle" fill="currentColor">${esc(sg.name.split(' → ')[0])}</text><line x1="${x(sg.mi0)}" x2="${x(sg.mi0)}" y1="13" y2="${eh+B.length*(bh+gap)}" stroke="#999" stroke-dasharray="2 3"/>`;
+ s+=`<text x="${LW}" y="${H-2}" font-size="10" fill="#888">Elevation along your CalTopo line (CW), ${mm.toFixed(1)} mi. Bands: each loop section's ${st.agg==='latest'?'latest':'worst'} report in the window; hover a band for details.</text></svg>`;
+ s+=`<div class="plg">`+['traction','flotation','water'].map(m=>`<span><b>${m[0].toUpperCase()+m.slice(1)}</b>`+C[m].map((c,i)=>`<i style="background:${c}"></i>${esc(LAB[m][i])}`).join('')+`</span>`).join('')+`<span><b>Age</b><i style="background:hsl(215,35%,18%)"></i>today<i style="background:hsl(215,35%,84%)"></i>30 days</span><span><i style="background:${NONE}"></i>not stated / no report</span></div>`;
+ el.innerHTML=s}
 function kpis(){
  const rs=D.reports.filter(vis),on=rs.filter(r=>r.cat!=='adjacent');
  const latest=on.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];

@@ -65,9 +65,10 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <div class="legend" id="legend"></div>
 </div>
 <main><div id="map"></div><aside id="side"></aside></main>
-<details><summary>Data sources and assumptions</summary>
+<details><summary>Additional information</summary>
 <p>Reports: newenglandtrailconditions.com NH page, refreshed on request (last 30 days), reports that touch loop peaks or adjacent peaks (Zealand, Owl's Head, North Twin, Shoal Pond). Verbatim text is shown in the side panel; summaries and the traction, flotation and water codes are Claude's reading of each post. Surface conditions and "Recommended equipment" are the site's own structured fields.</p>
 <p>Routes: drawn by routing through OpenStreetMap trails between the peaks and trailheads in each report's trail list. Every route is inferred from the listed trails; ones marked <span class="inf">inferred</span> have extra ambiguity (direction, bushwhacks, turnaround points). Road walks and the bike path are not drawn. Loop line, peak, parking and slow-section markers: your CalTopo export (28.8 mi).</p>
+<p>Exp-weight avg (section colours and profile bands): each report covering a section within the selected day window gets weight w = 0.5<sup>age/h</sup>, where age is in days and the half-life h is one third of the window (7-day window: h ≈ 2.3 days; 30-day window: h = 10 days). The categories are scored as integers (traction 0–3, flotation 0–3, water 0–2), the weighted mean Σw·x / Σw is rounded to the nearest category, and reports that don't state a value are skipped. The report-age band always uses the latest report. "Latest report" and "worst report" are also available.</p>
 <p>Weather: Open-Meteo model output (not observations), daily, at Mt Lafayette (5,250 ft, elevation-adjusted) and Lincoln Woods. Model summit wind is known to under-read.</p>
 <p>No basemap: this page cannot load map tiles from outside servers; gray lines are OSM trails.</p>
 </details>

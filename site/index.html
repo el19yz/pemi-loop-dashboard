@@ -21,7 +21,7 @@ h1{font-size:30px;line-height:1.05;margin:0 0 4px;font-weight:800}
 .ctl label{display:flex;gap:6px;align-items:center}
 select,input[type=range]{font:inherit;font-size:16px}
 select{padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-#tl{padding:6px 18px 4px;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;align-items:center}#tl svg{width:100%;height:170px;display:block;user-select:none}.tleg{font-size:12px;color:var(--mut);display:grid;gap:3px}.tleg i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle}@media(max-width:600px){#tl{grid-template-columns:minmax(0,1fr)}}
+#tl{padding:6px 18px 4px;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;align-items:center}#tl svg{width:100%;height:240px;display:block;user-select:none}.tleg{font-size:12px;color:var(--mut);display:grid;gap:3px}.tleg i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle}@media(max-width:600px){#tl{grid-template-columns:minmax(0,1fr)}}
 main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 #map{height:620px;background:light-dark(#f3f1ea,#11161c)}
@@ -52,8 +52,8 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <div id="fresh" class="fresh"><span id="freshTxt"></span> <a id="refBtn" class="btn" href="https://github.com/el19yz/pemi-loop-dashboard/actions/workflows/refresh.yml" target="_blank" rel="noopener" title="Opens the refresh workflow on GitHub. Click &quot;Run workflow&quot; there (repo owner only); the site updates in a few minutes.">Refresh</a><div id="pendTxt" class="pend"></div></div>
 <div class="kpis" id="kpis"></div>
 </header>
-<div id="tl"><div id="tlsvg"></div><div class="tleg"><b>Ridge weather (Lafayette, model)</b>
-<div><i style="background:#b3261e"></i>daily max °F</div><div><i style="background:#5c6bc0"></i>daily min °F</div><div><i style="background:#8d6e00"></i>mean wind, mph (right axis)</div><div><i style="background:#e0a800"></i>max gust, mph (right axis)</div><div style="font-size:11px">Wind after today is forecast (dashed); before today is model hindcast.</div>
+<div id="tl"><div id="tlsvg"></div><div class="tleg"><b>Weather (Lafayette ridge model; Mt Washington measured)</b>
+<div><i style="background:#b3261e"></i>daily max °F</div><div><i style="background:#5c6bc0"></i>daily min °F</div><div><i style="background:#8d6e00"></i>ridge mean wind (model)</div><div><i style="background:#e0a800"></i>ridge max gust (model)</div><div><i style="background:#00838f"></i>Mt Washington mean wind (measured)</div><div><i style="background:#4dd0e1"></i>Mt Washington max gust (measured)</div><div style="font-size:11px">Dashed = forecast. Mt Washington is ~20 mi away and higher; a regional reference.</div>
 <div><i style="background:#1e88e5;height:10px"></i>precip falling as snow (in, water)</div><div><i style="background:#00a05a;height:10px"></i>precip falling as rain</div>
 <div><i style="background:#e6261f;height:10px;width:10px;border-radius:50%"></i>reports that day</div><div style="color:#e6261f">Drag the red handle to set how many days of reports to show.</div></div></div>
 <div id="prof"></div>
@@ -69,7 +69,7 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <p>Reports: newenglandtrailconditions.com NH page, refreshed on request (last 30 days), reports that touch loop peaks or adjacent peaks (Zealand, Owl's Head, North Twin, Shoal Pond). Verbatim text is shown in the side panel; summaries and the traction, flotation and water codes are Claude's reading of each post. Surface conditions and "Recommended equipment" are the site's own structured fields.</p>
 <p>Routes: drawn by routing through OpenStreetMap trails between the peaks and trailheads in each report's trail list. Every route is inferred from the listed trails; ones marked <span class="inf">inferred</span> have extra ambiguity (direction, bushwhacks, turnaround points). Road walks and the bike path are not drawn. Loop line, peak, parking and slow-section markers: your CalTopo export (28.8 mi).</p>
 <p>Exp-weight avg (section colours and profile bands): each report covering a section within the selected day window gets weight w = 0.5<sup>age/h</sup>, where age is in days and the half-life h is one third of the window (7-day window: h ≈ 2.3 days; 30-day window: h = 10 days). The categories are scored as integers (traction 0–3, flotation 0–3, water 0–2), the weighted mean Σw·x / Σw is rounded to the nearest category, and reports that don't state a value are skipped. The report-age band always uses the latest report. "Latest report" and "worst report" are also available.</p>
-<p>Weather: Open-Meteo model output (not observations), daily, at Mt Lafayette (5,250 ft, elevation-adjusted) and Lincoln Woods. Model summit wind is known to under-read.</p>
+<p>Weather: Open-Meteo model output (not observations), daily, at Mt Lafayette (5,250 ft, elevation-adjusted) and Lincoln Woods. Model summit wind is known to under-read. Measured wind: NWS observations from the Mount Washington summit station (KMWN, 6,288 ft, about 20 mi NE), hourly values averaged per day (mean wind) and the highest reported gust per day (gusts are only reported when present, so days without a gust report show no gust point). It is a regional reference, not the Pemi ridge.</p>
 <p>No basemap: this page cannot load map tiles from outside servers; gray lines are OSM trails.</p>
 </details>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -154,12 +154,12 @@ function list(){
 function hl(id){layers.hl.clearLayers();if(!id)return;for(const l of D.byId[id].lines)L.polyline(l,{color:'#e6261f',weight:6}).addTo(layers.hl)}
 function pick(id){sel=id;draw()}
 function tl(){
- const el=$('tlsvg'),W=el.clientWidth||800,H=170,w=D.weather,R=w.ridge;
+ const el=$('tlsvg'),W=el.clientWidth||800,H=240,w=D.weather,R=w.ridge,M=w.mwn;
  const idx=R.time.map((d,i)=>i).filter(i=>age(R.time[i])<=30);
- const T=idx.map(i=>R.time[i]),n=T.length,L0=34,RM=R.wind?34:6,bw=(W-L0-RM)/n,X=i=>L0+i*bw;
+ const T=idx.map(i=>R.time[i]),n=T.length,L0=34,RM=6,bw=(W-L0-RM)/n,X=i=>L0+i*bw;
  const tvals=idx.flatMap(i=>[R.tmax[i],R.tmin[i]]),tlo=Math.floor(Math.min(...tvals,0)/10)*10,thi=Math.ceil(Math.max(...tvals,40)/10)*10;
- const tTop=8,tBot=82,ty=t=>tBot-(t-tlo)/(thi-tlo)*(tBot-tTop);
- const pmx=Math.max(.5,...idx.map(i=>R.precip[i])),pTop=92,pBot=140,py=v=>pBot-v/pmx*(pBot-pTop);
+ const tTop=8,tBot=76,ty=t=>tBot-(t-tlo)/(thi-tlo)*(tBot-tTop);
+ const pmx=Math.max(.5,...idx.map(i=>R.precip[i])),pTop=170,pBot=210,py=v=>pBot-v/pmx*(pBot-pTop);
  const cnt={};for(const r of D.reports)if(st.adj||r.cat!=='adjacent')cnt[r.date]=(cnt[r.date]||0)+1;
  const ti=T.findIndex(d=>age(d)<=0),todayX=ti<0?W:X(ti);
  const ws=T.findIndex(d=>age(d)<=st.days),wx=X(Math.max(0,ws));
@@ -175,14 +175,18 @@ function tl(){
   if(k%3===0||k===ti)s+=`<text x="${x+bw/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="currentColor">${esc(fmt(T[k]))}</text>`;});
  const line=(arr,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${idx.map((i,k)=>`${X(k)+bw/2},${ty(arr[i])}`).join(' ')}"/>`;
  s+=line(R.tmax,'#b3261e')+line(R.tmin,'#5c6bc0');
- if(R.wind){const wmx=Math.ceil(Math.max(20,...idx.map(i=>R.gust[i]??0))/20)*20,wy=v=>tBot-v/wmx*(tBot-tTop),xr=W-RM;
-  for(let v=0;v<=wmx;v+=20)s+=`<text x="${xr+4}" y="${wy(v)+3}" font-size="10" fill="#8d6e00">${v}</text>`;
-  s+=`<text x="${xr+4}" y="${tTop-1}" font-size="9" fill="#8d6e00">mph</text>`;
-  const seg=(arr,c,dash)=>{const pts=idx.map((i,k)=>[X(k)+bw/2,arr[i],k]).filter(p=>p[1]!=null);
+ {const wTop=88,wBot=158,ws=[...idx.map(i=>R.gust[i]),...(M?M.gust:[])].filter(v=>v!=null),wmx=Math.ceil(Math.max(20,...ws)/20)*20,wy=v=>wBot-v/wmx*(wBot-wTop);
+  for(let v=0;v<=wmx;v+=20){const yy=wy(v);s+=`<line x1="${L0}" x2="${W-RM}" y1="${yy}" y2="${yy}" stroke="rgba(127,127,127,.2)"/><text x="${L0-4}" y="${yy+3}" font-size="10" text-anchor="end" fill="currentColor">${v}</text>`}
+  s+=`<text x="${L0-4}" y="${wTop-3}" font-size="9" text-anchor="end" fill="currentColor">mph</text>`;
+  const seg=(arr,c,wd)=>{const pts=idx.map((i,k)=>[X(k)+bw/2,arr[i],k]).filter(p=>p[1]!=null);
    const past=pts.filter(p=>ti<0||p[2]<=ti),fut=pts.filter(p=>ti>=0&&p[2]>=ti);
-   const pl=(ps,d)=>ps.length>1?`<polyline fill="none" stroke="${c}" stroke-width="${dash?1.25:2}" ${d?'stroke-dasharray="4 3"':''} points="${ps.map(p=>`${p[0]},${wy(p[1])}`).join(' ')}"/>`:'';
+   const pl=(ps,d)=>ps.length>1?`<polyline fill="none" stroke="${c}" stroke-width="${wd}" ${d?'stroke-dasharray="4 3"':''} points="${ps.map(p=>`${p[0]},${wy(p[1])}`).join(' ')}"/>`:'';
    return pl(past,false)+pl(fut,true)};
-  s+=seg(R.wind,'#8d6e00',false)+seg(R.gust,'#e0a800',true);}
+  if(R.wind)s+=seg(R.gust,'#e0a800',1.25)+seg(R.wind,'#8d6e00',2);
+  if(M){const mi=Object.fromEntries(M.time.map((d,j)=>[d,j])),pick=a=>R.time.map(d=>mi[d]!=null?a[mi[d]]:null);
+   const mg=pick(M.gust),mw=pick(M.wind);
+   s+=seg(mg,'#4dd0e1',1.25)+seg(mw,'#00838f',2);
+   idx.forEach((i,k)=>{if(mg[i]!=null)s+=`<circle cx="${X(k)+bw/2}" cy="${wy(mg[i])}" r="1.8" fill="#4dd0e1"/>`;if(mw[i]!=null)s+=`<circle cx="${X(k)+bw/2}" cy="${wy(mw[i])}" r="1.8" fill="#00838f"/>`})}}
  s+=`<line x1="${todayX}" x2="${todayX}" y1="0" y2="${H-14}" stroke="currentColor" stroke-width="2"/><text x="${todayX+4}" y="10" font-size="11" font-weight="600" fill="currentColor">forecast →</text><text x="${todayX-4}" y="10" font-size="11" font-weight="600" text-anchor="end" fill="currentColor">← past</text>`;
  s+=`<g id="hnd" style="cursor:ew-resize"><line x1="${wx}" x2="${wx}" y1="0" y2="${H-14}" stroke="#e6261f" stroke-width="3"/><rect x="${wx-7}" y="${(H-14)/2-14}" width="14" height="28" rx="4" fill="#e6261f"/></g>`;
  s+=`<rect id="hit" x="${L0}" y="0" width="${todayX-L0}" height="${H}" fill="transparent" style="cursor:ew-resize"/></svg>`;

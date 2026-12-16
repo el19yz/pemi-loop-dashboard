@@ -10,6 +10,35 @@ sys.path.insert(0,'src')
 TODAY=datetime.date.today(); CUTOFF=(TODAY-datetime.timedelta(days=30)).isoformat()
 def load(p,d): return json.load(open(p)) if os.path.exists(p) else d
 store=load('raw/reports.json',[])
+
+def mwn(days):
+    """Measured wind at Mount Washington summit (NWS station KMWN), aggregated per local day.
+    The API serves ~7 days of hourly observations, so values accumulate in raw/kmwn.json across runs."""
+    from zoneinfo import ZoneInfo
+    obs=load('raw/kmwn.json',{})
+    try:
+        r=subprocess.run(['curl','-s','-f','-m','60','--retry','3','-H','Accept: application/geo+json','-A','pemi-loop-dashboard (GitHub Actions)',
+                          'https://api.weather.gov/stations/KMWN/observations?limit=500'],capture_output=True,check=True)
+        kmh=lambda q: None if not q or q.get('value') is None else round(q['value']*0.621371,1)
+        for f in json.loads(r.stdout)['features']:
+            p=f['properties']; obs[p['timestamp']]=[kmh(p.get('windSpeed')),kmh(p.get('windGust'))]
+    except Exception as e:
+        print('KMWN fetch failed, using stored observations:',e)
+    cut=(datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(days=45)).isoformat()
+    obs={k:v for k,v in obs.items() if k>=cut}
+    json.dump(obs,open('raw/kmwn.json','w'),indent=0,sort_keys=True)
+    tz=ZoneInfo('America/New_York'); byday={}
+    for t,(ws,wg) in obs.items():
+        d=datetime.datetime.fromisoformat(t).astimezone(tz).date().isoformat(); byday.setdefault(d,([],[]))
+        if ws is not None: byday[d][0].append(ws)
+        if wg is not None: byday[d][1].append(wg)
+    out=dict(time=[],wind=[],gust=[])
+    for d in days:
+        if d not in byday: continue
+        ws,wg=byday[d]
+        out['time'].append(d); out['wind'].append(round(sum(ws)/len(ws),1) if len(ws)>=12 else None); out['gust'].append(max(wg+ws) if wg else None)
+    print('KMWN days:',len(out['time']))
+    return out
 cmd=sys.argv[1]
 if cmd=='known':
     print(json.dumps([r['id'] for r in store]),CUTOFF)
@@ -40,6 +69,7 @@ elif cmd in ('todo','build'):
         for k,(la,lo,el) in {'ridge':(44.1607,-71.6444,1600),'valley':(44.0637,-71.5887,355)}.items():
             dd=json.loads(subprocess.run(['curl','-s','-m','60','--retry','3',u.format(la,lo,el)],capture_output=True,check=True).stdout)['daily']
             W[k]=dict(time=dd['time'],tmax=dd['temperature_2m_max'],tmin=dd['temperature_2m_min'],precip=dd['precipitation_sum'],rain=dd['rain_sum'],snow=dd['snowfall_sum'],gust=dd['wind_gusts_10m_max'],wind=dd['wind_speed_10m_mean'])
+        W['mwn']=mwn(W['ridge']['time'])
         json.dump(W,open('weather.json','w'))
         subprocess.run([sys.executable,'-I','src/build.py'],check=True)
         subprocess.run([sys.executable,'-I','src/assemble.py','raw/listing.json'],check=True)

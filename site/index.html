@@ -177,7 +177,7 @@ function tl(){
  s+=line(R.tmax,'#b3261e')+line(R.tmin,'#5c6bc0');
  {const wTop=88,wBot=158,ws=[...idx.map(i=>R.gust[i]),...(M?M.gust:[])].filter(v=>v!=null),wmx=Math.ceil(Math.max(20,...ws)/20)*20,wy=v=>wBot-v/wmx*(wBot-wTop);
   for(let v=0;v<=wmx;v+=20){const yy=wy(v);s+=`<line x1="${L0}" x2="${W-RM}" y1="${yy}" y2="${yy}" stroke="rgba(127,127,127,.2)"/><text x="${L0-4}" y="${yy+3}" font-size="10" text-anchor="end" fill="currentColor">${v}</text>`}
-  s+=`<text x="${L0-4}" y="${wTop-3}" font-size="9" text-anchor="end" fill="currentColor">mph</text>`;
+  s+=`<text x="${L0+3}" y="${wTop+9}" font-size="10" fill="currentColor" opacity=".7">wind, mph</text>`;
   const seg=(arr,c,wd)=>{const pts=idx.map((i,k)=>[X(k)+bw/2,arr[i],k]).filter(p=>p[1]!=null);
    const past=pts.filter(p=>ti<0||p[2]<=ti),fut=pts.filter(p=>ti>=0&&p[2]>=ti);
    const pl=(ps,d)=>ps.length>1?`<polyline fill="none" stroke="${c}" stroke-width="${wd}" ${d?'stroke-dasharray="4 3"':''} points="${ps.map(p=>`${p[0]},${wy(p[1])}`).join(' ')}"/>`:'';
@@ -222,7 +222,7 @@ function kpis(){
  const f=Math.max(...on.filter(r=>age(r.date)<=7&&r.flotation!=null).map(r=>r.flotation),-1);
  $('kpis').innerHTML=[[on.length,'loop reports in window'],[latest?fmt(latest.date):'—','latest loop report'],[t<0?'—':LAB.traction[t],'max traction, last 7 days'],[f<0?'—':LAB.flotation[f],'max flotation signal, last 7 days'],['0 of 6','water sources confirmed in window']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
 async function init(){
- const res=await fetch('data.json');D=await res.json();D.byId=Object.fromEntries(D.reports.map(r=>[r.id,r]));{const [y,m,d]=D.generated.split('-').map(Number);TODAY=new Date(y,m-1,d)}
+ const res=await fetch('data.json',{cache:'no-cache'});D=await res.json();D.byId=Object.fromEntries(D.reports.map(r=>[r.id,r]));{const [y,m,d]=D.generated.split('-').map(Number);TODAY=new Date(y,m-1,d)}
  {const t=D.scraped_at?new Date(D.scraped_at):null,h=t?(Date.now()-t)/36e5:1e9;$('freshTxt').textContent=t?`Reports last refreshed ${t.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${h<1?'under an hour':Math.round(h)+' h'} ago)`:'Refresh time unknown';$('fresh').className='fresh'+(h<24?' ok':'')}
  {const P=D.pending||[];$('pendTxt').innerHTML=P.length?`${P.length} new loop-area report${P.length>1?'s':''} not yet on the map: `+P.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.reason)}">${esc(p.peaks)} (${esc(fmt(p.date))})</a>`).join(', '):''}
  $('sub').textContent=`${D.reports.length} reports, ${fmt(D.window[0])} to ${fmt(D.window[1])} · newenglandtrailconditions.com · prototype`;

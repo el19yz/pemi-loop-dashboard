@@ -232,7 +232,7 @@ function prof(){
  const SL=D.reports.filter(r=>vis(r)&&r.snowline_ft).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id))[0];
  if(SL){const yy=y(SL.snowline_ft/3.281);
   s+=`<line x1="${LW}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#1e88e5" stroke-width="1.5" stroke-dasharray="6 4"/>`+
-   `<text id="slLab" x="${LW+4}" y="${yy-4}" font-size="10" text-anchor="start" fill="#1e88e5" style="cursor:pointer;font-weight:600">snow/traction line ~${SL.snowline_ft.toLocaleString()} ft · ${esc(fmt(SL.date))} · report ${esc(SL.id)} (${esc(SL.peaks.split(',')[0])})<title>Latest report in the window that states where snow/ice began or traction went on. Click to open the report.</title></text>`}
+   `<text id="slLab" x="${LW+4}" y="${yy-4}" font-size="10" text-anchor="start" fill="#1e88e5" stroke="var(--bg)" stroke-width="3" paint-order="stroke" style="cursor:pointer;font-weight:600">snow/traction line ~${SL.snowline_ft.toLocaleString()} ft · ${esc(fmt(SL.date))} · report ${esc(SL.id)} (${esc(SL.peaks.split(',')[0])})<title>Latest report in the window that states where snow/ice began or traction went on. Click to open the report.</title></text>`}
  s+=`<text x="${LW-6}" y="${y(hi)+4}" font-size="10" text-anchor="end" fill="currentColor">${Math.round(hi*3.281)} ft</text><text x="${LW-6}" y="${y(lo)}" font-size="10" text-anchor="end" fill="currentColor">${Math.round(lo*3.281)} ft</text>`;
  B.forEach(([m,lab],i)=>{const yy=eh+i*(bh+gap);
   s+=`<text x="${LW-6}" y="${yy+bh-2}" font-size="11" text-anchor="end" fill="currentColor" font-weight="${m===st.mode?700:400}">${lab}</text>`;

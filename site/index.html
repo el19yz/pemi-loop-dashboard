@@ -59,8 +59,8 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <div id="prof"></div>
 <div class="ctl">
 <label>Colour by <select id="mode"><option value="traction">Traction</option><option value="flotation">Flotation</option><option value="water">Water crossings</option><option value="age">Report age</option></select></label>
-<label>Loop section shows <select id="agg"><option value="ewa">Exp-weight avg</option><option value="latest">latest report</option><option value="max">worst report</option></select></label>
-<label><input type="checkbox" id="adj" checked> adjacent reports</label>
+<label>Loop section shows <select id="agg"><option value="ewa">Weighted avg</option><option value="latest">latest report</option><option value="max">worst report</option></select></label>
+<label><input type="checkbox" id="adj"> adjacent reports</label>
 <label><input type="checkbox" id="ctx"> nearby (≤10 km) listings</label>
 <div class="legend" id="legend"></div>
 </div>
@@ -68,7 +68,7 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <details><summary>Additional information</summary>
 <p>Reports: newenglandtrailconditions.com NH page, refreshed on request (last 30 days), reports that touch loop peaks or adjacent peaks (Zealand, Owl's Head, North Twin, Shoal Pond). Verbatim text is shown in the side panel; summaries and the traction, flotation and water codes are Claude's reading of each post. Surface conditions and "Recommended equipment" are the site's own structured fields.</p>
 <p>Routes: drawn by routing through OpenStreetMap trails between the peaks and trailheads in each report's trail list. Every route is inferred from the listed trails; ones marked <span class="inf">inferred</span> have extra ambiguity (direction, bushwhacks, turnaround points). Road walks and the bike path are not drawn. Loop line, peak, parking and slow-section markers: your CalTopo export (28.8 mi). Hatched areas on the elevation profile are your four CalTopo slow sections (Liberty–Little Haystack, Lafayette–Garfield, Garfield–Galehead, South Twin–Guyot), shown by loop section.</p>
-<p>Exp-weight avg (section colours and profile bands): each report covering a section within the selected day window gets weight w = 0.5<sup>age/h</sup>, where age is in days and the half-life h is one third of the window (7-day window: h ≈ 2.3 days; 30-day window: h = 10 days). The categories are scored as integers (traction 0–3, flotation 0–3, water 0–2), the weighted mean Σw·x / Σw is rounded to the nearest category, and reports that don't state a value are skipped. The report-age band always uses the latest report. "Latest report" and "worst report" are also available.</p>
+<p>Weighted avg (exponentially weighted; section colours and profile bands): each report covering a section within the selected day window gets weight w = 0.5<sup>age/h</sup>, where age is in days and the half-life h is one third of the window (7-day window: h ≈ 2.3 days; 30-day window: h = 10 days). The categories are scored as integers (traction 0–3, flotation 0–3, water 0–2), the weighted mean Σw·x / Σw is rounded to the nearest category, and reports that don't state a value are skipped. The report-age band always uses the latest report. "Latest report" and "worst report" are also available.</p>
 <p>Weather: Open-Meteo model output (not observations), daily, at Mt Lafayette (5,250 ft, elevation-adjusted) and Lincoln Woods. Model summit wind is known to under-read. Measured wind: NWS observations from the Mount Washington summit station (KMWN, 6,288 ft, about 20 mi NE), hourly values averaged per day (mean wind) and the highest reported gust per day (gusts are only reported when present, so days without a gust report show no gust point). It is a regional reference, not the Pemi ridge.</p>
 <p>No basemap: this page cannot load map tiles from outside servers; gray lines are OSM trails.</p>
 </details>
@@ -86,7 +86,7 @@ let TODAY=new Date();
 const age=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((TODAY-new Date(y,m-1,dd))/864e5)};
 const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 let D,map,layers={},sel=null;
-const st={mode:'traction',agg:'ewa',days:7,adj:true,ctx:false};
+const st={mode:'traction',agg:'ewa',days:7,adj:false,ctx:false};
 const col=(r,mode)=>{if(mode==='age'){const a=Math.min(30,Math.max(0,age(r.date)));return `hsl(215,35%,${18+a*2.2}%)`}const v=r[mode];return v==null?NONE:C[mode][v]};
 const vis=r=>age(r.date)<=st.days&&(st.adj||r.cat!=='adjacent');
 function tip(r){

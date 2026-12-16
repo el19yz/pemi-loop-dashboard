@@ -34,12 +34,12 @@ elif cmd in ('todo','build'):
         if todo: print('WARNING: unannotated reports are left out of this build')
         keep=[r for r in inwin if r['id'] in annotations.R]
         json.dump(keep,open('raw/reports_f.json','w'),indent=1)
-        u=('https://api.open-meteo.com/v1/forecast?latitude={}&longitude={}&elevation={}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,rain_sum,snowfall_sum,wind_gusts_10m_max'
+        u=('https://api.open-meteo.com/v1/forecast?latitude={}&longitude={}&elevation={}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,rain_sum,snowfall_sum,wind_speed_10m_mean,wind_gusts_10m_max'
            '&past_days=31&forecast_days=8&timezone=America%2FNew_York&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch')
         W={}
         for k,(la,lo,el) in {'ridge':(44.1607,-71.6444,1600),'valley':(44.0637,-71.5887,355)}.items():
             dd=json.loads(subprocess.run(['curl','-s','-m','60','--retry','3',u.format(la,lo,el)],capture_output=True,check=True).stdout)['daily']
-            W[k]=dict(time=dd['time'],tmax=dd['temperature_2m_max'],tmin=dd['temperature_2m_min'],precip=dd['precipitation_sum'],rain=dd['rain_sum'],snow=dd['snowfall_sum'],gust=dd['wind_gusts_10m_max'])
+            W[k]=dict(time=dd['time'],tmax=dd['temperature_2m_max'],tmin=dd['temperature_2m_min'],precip=dd['precipitation_sum'],rain=dd['rain_sum'],snow=dd['snowfall_sum'],gust=dd['wind_gusts_10m_max'],wind=dd['wind_speed_10m_mean'])
         json.dump(W,open('weather.json','w'))
         subprocess.run([sys.executable,'-I','src/build.py'],check=True)
         subprocess.run([sys.executable,'-I','src/assemble.py','raw/listing.json'],check=True)

@@ -53,7 +53,7 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <div class="kpis" id="kpis"></div>
 </header>
 <div id="tl"><div id="tlsvg"></div><div class="tleg"><b>Ridge weather (Lafayette, model)</b>
-<div><i style="background:#b3261e"></i>daily max °F</div><div><i style="background:#5c6bc0"></i>daily min °F</div>
+<div><i style="background:#b3261e"></i>daily max °F</div><div><i style="background:#5c6bc0"></i>daily min °F</div><div><i style="background:#8d6e00"></i>mean wind, mph (right axis)</div><div><i style="background:#e0a800"></i>max gust, mph (right axis)</div><div style="font-size:11px">Wind after today is forecast (dashed); before today is model hindcast.</div>
 <div><i style="background:#1e88e5;height:10px"></i>precip falling as snow (in, water)</div><div><i style="background:#00a05a;height:10px"></i>precip falling as rain</div>
 <div><i style="background:#e6261f;height:10px;width:10px;border-radius:50%"></i>reports that day</div><div style="color:#e6261f">Drag the red handle to set how many days of reports to show.</div></div></div>
 <div id="prof"></div>
@@ -156,7 +156,7 @@ function pick(id){sel=id;draw()}
 function tl(){
  const el=$('tlsvg'),W=el.clientWidth||800,H=170,w=D.weather,R=w.ridge;
  const idx=R.time.map((d,i)=>i).filter(i=>age(R.time[i])<=30);
- const T=idx.map(i=>R.time[i]),n=T.length,L0=34,bw=(W-L0-6)/n,X=i=>L0+i*bw;
+ const T=idx.map(i=>R.time[i]),n=T.length,L0=34,RM=R.wind?34:6,bw=(W-L0-RM)/n,X=i=>L0+i*bw;
  const tvals=idx.flatMap(i=>[R.tmax[i],R.tmin[i]]),tlo=Math.floor(Math.min(...tvals,0)/10)*10,thi=Math.ceil(Math.max(...tvals,40)/10)*10;
  const tTop=8,tBot=82,ty=t=>tBot-(t-tlo)/(thi-tlo)*(tBot-tTop);
  const pmx=Math.max(.5,...idx.map(i=>R.precip[i])),pTop=92,pBot=140,py=v=>pBot-v/pmx*(pBot-pTop);
@@ -175,6 +175,14 @@ function tl(){
   if(k%3===0||k===ti)s+=`<text x="${x+bw/2}" y="${H-2}" font-size="10" text-anchor="middle" fill="currentColor">${esc(fmt(T[k]))}</text>`;});
  const line=(arr,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${idx.map((i,k)=>`${X(k)+bw/2},${ty(arr[i])}`).join(' ')}"/>`;
  s+=line(R.tmax,'#b3261e')+line(R.tmin,'#5c6bc0');
+ if(R.wind){const wmx=Math.ceil(Math.max(20,...idx.map(i=>R.gust[i]??0))/20)*20,wy=v=>tBot-v/wmx*(tBot-tTop),xr=W-RM;
+  for(let v=0;v<=wmx;v+=20)s+=`<text x="${xr+4}" y="${wy(v)+3}" font-size="10" fill="#8d6e00">${v}</text>`;
+  s+=`<text x="${xr+4}" y="${tTop-1}" font-size="9" fill="#8d6e00">mph</text>`;
+  const seg=(arr,c,dash)=>{const pts=idx.map((i,k)=>[X(k)+bw/2,arr[i],k]).filter(p=>p[1]!=null);
+   const past=pts.filter(p=>ti<0||p[2]<=ti),fut=pts.filter(p=>ti>=0&&p[2]>=ti);
+   const pl=(ps,d)=>ps.length>1?`<polyline fill="none" stroke="${c}" stroke-width="${dash?1.25:2}" ${d?'stroke-dasharray="4 3"':''} points="${ps.map(p=>`${p[0]},${wy(p[1])}`).join(' ')}"/>`:'';
+   return pl(past,false)+pl(fut,true)};
+  s+=seg(R.wind,'#8d6e00',false)+seg(R.gust,'#e0a800',true);}
  s+=`<line x1="${todayX}" x2="${todayX}" y1="0" y2="${H-14}" stroke="currentColor" stroke-width="2"/><text x="${todayX+4}" y="10" font-size="11" font-weight="600" fill="currentColor">forecast →</text><text x="${todayX-4}" y="10" font-size="11" font-weight="600" text-anchor="end" fill="currentColor">← past</text>`;
  s+=`<g id="hnd" style="cursor:ew-resize"><line x1="${wx}" x2="${wx}" y1="0" y2="${H-14}" stroke="#e6261f" stroke-width="3"/><rect x="${wx-7}" y="${(H-14)/2-14}" width="14" height="28" rx="4" fill="#e6261f"/></g>`;
  s+=`<rect id="hit" x="${L0}" y="0" width="${todayX-L0}" height="${H}" fill="transparent" style="cursor:ew-resize"/></svg>`;

@@ -43,7 +43,7 @@ for id,title,dc,surf in listing:
 print('context',len(ctx))
 # --- segment coverage
 names={'TH_LW':'Lincoln Woods TH','FLUME':'Flume','LIBERTY':'Liberty','LHAY':'Little Haystack','LINCOLN':'Lincoln','LAFAYETTE':'Lafayette',
- 'GARFIELD':'Garfield','GALE_HUT':'Galehead Hut','STWIN':'South Twin','GUYOT':'Guyot / Bondcliff jct','BOND':'Bond','BONDCLIFF':'Bondcliff'}
+ 'GARFIELD':'Garfield','GALE_HUT':'Galehead Hut','STWIN':'South Twin','GUYOT':'Guyot','BOND':'Bond','BONDCLIFF':'Bondcliff'}
 def grid(pts):
     g={}
     for p in pts: g.setdefault((round(p[0],3),round(p[1],3)),[]).append(p)

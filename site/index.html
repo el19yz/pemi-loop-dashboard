@@ -215,11 +215,11 @@ function prof(){
  const B=[['traction','Traction'],['flotation','Flotation'],['water','Water']],LW=74,bh=11,gap=3;
  const PW=W-LW,x0=m=>LW+m/mm*PW;
  // stagger peak labels into rows so neighbours don't overlap (approx. 5.6 px per character at 10px)
- const labs=D.loop.slice(1).map(sg=>({t:sg.name.split(' → ')[0].replace('Guyot / Bondcliff jct','Guyot'),x:x0(sg.mi0)}));
- // labels centred on their lines, in three rows so neighbours don't collide
- const ROW={'Little Haystack':0,'Lafayette':1,'South Twin':1},ANC={};
- for(const l of labs){l.r=ROW[l.t]??2;l.a=ANC[l.t]||'middle'}
- const off=22,eh=110+off,H=eh+B.length*(bh+gap)+16;
+ const labs=D.loop.slice(1).map(sg=>({t:sg.name.split(' → ')[0].replace('Guyot / Bondcliff jct','Guyot').replace('Little Haystack','L. Haystack'),x:x0(sg.mi0)}));
+ // labels centred on their lines; L. Haystack, Lafayette and South Twin on the upper row
+ const ROW={'L. Haystack':0,'Lafayette':0,'South Twin':0},ANC={};
+ for(const l of labs){l.r=ROW[l.t]??1;l.a=ANC[l.t]||'middle'}
+ const off=11,eh=110+off,H=eh+B.length*(bh+gap)+16;
  const e=P.map(p=>p[1]),lo=Math.min(...e),hi=Math.max(...e),x=x0,y=v=>eh-4-(v-lo)/(hi-lo)*(eh-22-off);
  let s=`<svg viewBox="0 0 ${W} ${H}" style="height:${H}px">`;
  // slow sections from the CalTopo map, hatched under the curve

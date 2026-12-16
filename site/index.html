@@ -216,8 +216,8 @@ function prof(){
  const PW=W-LW,x0=m=>LW+m/mm*PW;
  // stagger peak labels into rows so neighbours don't overlap (approx. 5.6 px per character at 10px)
  const labs=D.loop.slice(1).map(sg=>({t:sg.name.split(' → ')[0].replace('Guyot / Bondcliff jct','Guyot'),x:x0(sg.mi0)}));
- // Lincoln and South Twin on the upper row; neighbours that would collide on the lower row are anchored away from each other
- const UP=new Set(['Lincoln','South Twin']),ANC={'Flume':'end','Liberty':'start','Little Haystack':'end','Lafayette':'start'};
+ // Lincoln, South Twin (and Little Haystack, which has no room below) on the upper row; Little Haystack/Lincoln anchored apart
+ const UP=new Set(['Little Haystack','Lincoln','South Twin']),ANC={'Little Haystack':'end','Lincoln':'start','Lafayette':'start'};
  for(const l of labs){l.r=UP.has(l.t)?0:1;l.a=ANC[l.t]||'middle'}
  const off=11,eh=110+off,H=eh+B.length*(bh+gap)+16;
  const e=P.map(p=>p[1]),lo=Math.min(...e),hi=Math.max(...e),x=x0,y=v=>eh-4-(v-lo)/(hi-lo)*(eh-22-off);

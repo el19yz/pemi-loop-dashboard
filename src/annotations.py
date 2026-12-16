@@ -251,6 +251,16 @@ r("84010",["TH_BASIN","LIB_TENT","LIBERTY","FLUME"],
   "Liberty/Flume. Bare boots to campsite, Hillsound spikes above; author went ankle-deep once on a thin-iced rock.",
   1,0,1,"All rock-hoppable, some rocks thinly iced.","Plenty of room at Basin lot.","One large spruce blowdown between Liberty and Flume; bushwhack around it exists.","Trace snow.")
 
+r("84044",["TH_HALE","HALE","ZEAL_HUT","ZEACLIFF","ZEALAND","GUYOT","WBOND","BOND","BONDCLIFF","TH_LW"],
+  "Hale→Bonds→Lincoln Woods traverse after heavy rain and thaw: 'spring conditions'. Bare to partway up Zeacliff, then rock spikes; wet ice flows and exposed rock above ~3,000 ft; bare from below Bond down Bondcliff and out Lincoln Woods.",
+  1,0,2,"Very high; the Whitewall Brook crossing up Twinway from Zealand Falls Hut was 'extremely dangerous and essentially impassable' (caretaker advised against it); party bushwhacked upstream to a log crossing.",
+  "Zealand Road closed (bare road walk).","","Small snow/ice patches; wet ice flows above ~3,000 ft; thawed mud.",conf="inferred",note="Trail list not given; route inferred from peaks.")
+
+# Snow line / traction-switch elevation (ft) as stated in each report (ascending, where traction went on or snow/ice began)
+SNOWLINE = {"84044":3000,"84029":3500,"83994":2700,"83884":3600,"83883":4000,"83851":3000,"83843":3000,"83815":3400,
+            "83740":4100,"83743":4000,"83727":3900,"83720":4000,"83700":3800,"83678":4000,"83671":3000}
+for _k in R: R[_k].setdefault('snowline_ft', SNOWLINE.get(_k))
+
 # --- automatic annotations (src/auto_annotate.py); manual entries above always win
 R_MANUAL = dict(R); EXCLUDE_MANUAL = set(EXCLUDE)
 import json as _json, os as _os

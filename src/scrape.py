@@ -37,7 +37,11 @@ def get(url):
     req = urllib.request.Request(url, headers={'User-Agent': UA})
     for attempt in range(3):
         try:
-            h = urllib.request.urlopen(req, timeout=60).read().decode('latin-1')
+            raw = urllib.request.urlopen(req, timeout=60).read()
+            try:
+                h = raw.decode('utf-8')
+            except UnicodeDecodeError:
+                h = raw.decode('cp1252', errors='replace')
             break
         except OSError:
             if attempt == 2:

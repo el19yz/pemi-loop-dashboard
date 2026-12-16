@@ -60,6 +60,20 @@ def text_of(rep, *keys):
     return ' '.join(rep.get(k, '') or '' for k in keys)
 
 
+ELEV = re.compile(r"\b(\d,?\d{3})\s*(?:ft|feet|foot|'|’)", re.I)
+SNOWCTX = re.compile(r"spike|traction|snow|ice|icy|bare|micro|crampon|k-?10|hillsound", re.I)
+
+
+def snowline(text):
+    """First elevation (ft) mentioned next to a snow/ice/traction word, e.g. 'spikes went on at 2700'' -> 2700."""
+    for m in ELEV.finditer(text or ''):
+        ft = int(m.group(1).replace(',', ''))
+        ctx = text[max(0, m.start() - 70):m.end() + 40]
+        if 1500 <= ft <= 5300 and SNOWCTX.search(ctx) and not re.search(r'footers?', ctx[m.end() - max(0, m.start() - 70):][:12]):
+            return ft
+    return None
+
+
 def first_sentences(s, n=220):
     s = re.sub(r'\s+', ' ', s or '').strip()
     if len(s) <= n:
@@ -135,7 +149,7 @@ def rules(rep):
                 maint=first_sentences(rep.get('Trail Maintenance Notes'), 200),
                 snow=(rep.get('Surface Conditions') or '')[:160],
                 conf='listed', note='Automatically annotated from keywords; not reviewed.',
-                trails_override=None, auto='rules'), None
+                trails_override=None, auto='rules', snowline_ft=snowline(rep.get('Comments'))), None
 
 
 SYSTEM = """You annotate hiking trip reports for a Pemigewasset Loop (White Mountains, NH) conditions dashboard.
@@ -147,7 +161,8 @@ Read the report and return the annotation JSON. Rules:
 - water: 0 easy, 1 icy rocks / care needed, 2 wade or high water / turned back; null if not stated.
 - summary: 1-2 sentences, factual, about conditions and gear, in your own words. water_txt, access, maint, snow: short factual notes from the report, empty string if none.
 - conf: "listed" if the route follows directly from the listed peaks and trails, "inferred" if you had to guess direction, exit, or a bushwhack.
-- Read negations carefully ("didn't need snowshoes" means flotation 0 or 1, not 3)."""
+- Read negations carefully ("didn't need snowshoes" means flotation 0 or 1, not 3).
+- snowline_ft: the elevation in feet where the report says snow/ice began or traction went on (on the ascent); null if no elevation is stated."""
 
 
 def schema():
@@ -161,6 +176,7 @@ def schema():
         'water_txt': {'type': 'string'}, 'access': {'type': 'string'}, 'maint': {'type': 'string'},
         'snow': {'type': 'string'}, 'conf': {'type': 'string', 'enum': ['listed', 'inferred']},
         'note': {'type': 'string'},
+        'snowline_ft': {'anyOf': [{'type': 'integer'}, {'type': 'null'}]},
     }
     return {'type': 'object', 'properties': props, 'required': list(props), 'additionalProperties': False}
 

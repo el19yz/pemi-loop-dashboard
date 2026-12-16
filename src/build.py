@@ -22,6 +22,7 @@ def route(rep, a, g, verbose=False):
     if rep['id'] in ('83815','83743'): allowed.add('North Twin Spur')
     if rep['id'] in ('83735','83871'): allowed |= {'Lincoln Woods Trail','East Side Road','Wilderness Trail'}
     if rep['id']=='83858': allowed |= {'Gale River Trail'}
+    if rep['id']=='84044': allowed |= {'Hale Brook Trail','Lend-a-Hand Trail','Zealand Trail','Twinway','Mt Zealand path','West Bond Spur','Bondcliff Trail','Wilderness Trail','Lincoln Woods Trail','Zeacliff Pond Trail'}
     if 'North Twin Trail' in allowed: allowed.add('North Twin Spur')
     if 'Gale River Trail' in allowed: allowed.add('Garfield Ridge Trail')
     if allowed & {'East Side Trail','Bondcliff Trail','Lincoln Woods Trail'} and a['route'][0]=='TH_LW' or a['route'][-1]=='TH_LW':

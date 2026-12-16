@@ -180,6 +180,7 @@ def llm(client, rep):
     except anthropic.APIConnectionError as e:
         return None, f'API connection error: {e}'
     except anthropic.APIStatusError as e:
+        print('Claude API error', e.status_code, getattr(e, 'message', str(e))[:500])
         return None, f'API error {e.status_code}'
     if r.stop_reason == 'refusal':
         return None, 'model declined'

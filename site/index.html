@@ -58,7 +58,7 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <div><i style="background:#e6261f;height:10px;width:10px;border-radius:50%"></i>reports that day</div><div style="color:#e6261f">Drag the red handle to set how many days of reports to show.</div></div></div>
 <div id="prof"></div>
 <div class="ctl">
-<label>Colour by <select id="mode"><option value="traction">Traction</option><option value="flotation">Flotation</option><option value="water">Water crossings</option><option value="age">Report age</option></select></label>
+<label>Colour by <select id="mode"><option value="traction">Traction</option><option value="flotation">Flotation</option><option value="water">Water crossings</option></select></label>
 <label>Loop section shows <select id="agg"><option value="ewa">Weighted avg</option><option value="latest">latest report</option><option value="max">worst report</option></select></label>
 <label><input type="checkbox" id="adj"> adjacent reports</label>
 <label><input type="checkbox" id="ctx"> nearby (≤10 km) listings</label>
@@ -68,14 +68,14 @@ button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--li
 <details><summary>Additional information</summary>
 <p>Reports: newenglandtrailconditions.com NH page, refreshed on request (last 30 days), reports that touch loop peaks or adjacent peaks (Zealand, Owl's Head, North Twin, Shoal Pond). Verbatim text is shown in the side panel; summaries and the traction, flotation and water codes are Claude's reading of each post. Surface conditions and "Recommended equipment" are the site's own structured fields.</p>
 <p>Routes: drawn by routing through OpenStreetMap trails between the peaks and trailheads in each report's trail list. Every route is inferred from the listed trails; ones marked <span class="inf">inferred</span> have extra ambiguity (direction, bushwhacks, turnaround points). Road walks and the bike path are not drawn. Loop line, peak, parking and slow-section markers: your CalTopo export (28.8 mi). Hatched areas on the elevation profile are your four CalTopo slow sections (Liberty–Little Haystack, Lafayette–Garfield, Garfield–Galehead, South Twin–Guyot), shown by loop section.</p>
-<p>Weighted avg (exponentially weighted; section colours and profile bands): each report covering a section within the selected day window gets weight w = 0.5<sup>age/h</sup>, where age is in days and the half-life h is one third of the window (7-day window: h ≈ 2.3 days; 30-day window: h = 10 days). The categories are scored as integers (traction 0–3, flotation 0–3, water 0–2), the weighted mean Σw·x / Σw is rounded to the nearest category, and reports that don't state a value are skipped. The report-age band always uses the latest report. "Latest report" and "worst report" are also available.</p>
+<p>Weighted avg (exponentially weighted; section colours and profile bands): each report covering a section within the selected day window gets weight w = 0.5<sup>age/h</sup>, where age is in days and the half-life h is one third of the window (7-day window: h ≈ 2.3 days; 30-day window: h = 10 days). The categories are scored as integers (traction 0–3, flotation 0–3, water 0–2), the weighted mean Σw·x / Σw is rounded to the nearest category, and reports that don't state a value are skipped. "Latest report" and "worst report" are also available.</p>
 <p>Weather: Open-Meteo model output (not observations), daily, at Mt Lafayette (5,250 ft, elevation-adjusted) and Lincoln Woods. Model summit wind is known to under-read. Measured wind: NWS observations from the Mount Washington summit station (KMWN, 6,288 ft, about 20 mi NE), hourly values averaged per day (mean wind) and the highest reported gust per day (gusts are only reported when present, so days without a gust report show no gust point). It is a regional reference, not the Pemi ridge.</p>
 <p>No basemap: this page cannot load map tiles from outside servers; gray lines are OSM trails.</p>
 </details>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const C={traction:['#b5de2b','#35b779','#26828e','#3e4989'],flotation:['#cfd8dc','#90caf9','#1e88e5','#0d3c8c'],water:['#cfd8dc','#80cbc4','#00796b']};
+const C={traction:['#c7e9c0','#74c476','#238b45','#00441b'],flotation:['#cfd8dc','#90caf9','#1e88e5','#0d3c8c'],water:['#cfd8dc','#80cbc4','#00796b']};
 const LAB={traction:['bare boots OK','light spikes','sharp spikes','crampons used'],flotation:['no snow issue','drifts, not needed','snowshoes would help','snowshoes needed'],water:['easy','icy rocks / care','wade / high water']};
 const NONE='#ffffff';
 // Exponentially weighted average: weight = 0.5^(age_days / half-life), half-life = window days * EWA_HALF_FRAC.
@@ -212,7 +212,7 @@ function tlBind(){const el=$('tlsvg');
 
 function prof(){
  const el=$('prof'),W=el.clientWidth-36||800,P=D.caltopo.profile,mm=P[P.length-1][0];
- const B=[['traction','Traction'],['flotation','Flotation'],['water','Water'],['age','Report age']],LW=74,bh=11,gap=3;
+ const B=[['traction','Traction'],['flotation','Flotation'],['water','Water']],LW=74,bh=11,gap=3;
  const PW=W-LW,x0=m=>LW+m/mm*PW;
  // stagger peak labels into rows so neighbours don't overlap (approx. 5.6 px per character at 10px)
  const labs=D.loop.slice(1).map(sg=>({t:sg.name.split(' → ')[0].replace('Guyot / Bondcliff jct','Guyot'),x:x0(sg.mi0)}));
@@ -235,8 +235,8 @@ function prof(){
    s+=`<rect x="${x(sg.mi0)}" y="${yy}" width="${Math.max(1,x(sg.mi1)-x(sg.mi0)-1)}" height="${bh}" fill="${c}" stroke="rgba(127,127,127,.45)" stroke-width=".5"><title>${esc(sg.name)} · ${lab}: ${esc(v)}</title></rect>`}
   if(m===st.mode)s+=`<rect x="${LW-1}" y="${yy-1}" width="${PW+1}" height="${bh+2}" fill="none" stroke="currentColor" stroke-width="1"/>`});
  for(const l of labs)s+=`<text x="${l.x+(l.a==='start'?2:l.a==='end'?-2:0)}" y="${10+11*l.r}" font-size="10" text-anchor="${l.a}" fill="currentColor">${esc(l.t)}</text><line x1="${l.x}" x2="${l.x}" y1="${13+11*l.r}" y2="${eh+B.length*(bh+gap)}" stroke="#999" stroke-dasharray="2 3"/>`;
- s+=`<text x="${LW}" y="${H-2}" font-size="10" fill="#888">Elevation along your CalTopo line (CW), ${mm.toFixed(1)} mi. Bands: each loop section's ${st.agg==='ewa'?`recency-weighted average (half-life ${Math.max(1,st.days*EWA_HALF_FRAC).toFixed(1)} days; age band uses latest)`:st.agg==='latest'?'latest report':'worst report'} in the window; hover a band for details.</text></svg>`;
- s+=`<div class="plg">`+['traction','flotation','water'].map(m=>`<span><b>${m[0].toUpperCase()+m.slice(1)}</b>`+C[m].map((c,i)=>`<i style="background:${c}"></i>${esc(LAB[m][i])}`).join('')+`</span>`).join('')+`<span><b>Age</b><i style="background:hsl(215,35%,18%)"></i>today<i style="background:hsl(215,35%,84%)"></i>30 days</span><span><i style="background:${NONE}"></i>not stated / no report</span></div>`;
+ s+=`<text x="${LW}" y="${H-2}" font-size="10" fill="#888">Elevation along your CalTopo line (CW), ${mm.toFixed(1)} mi. Bands: each loop section's ${st.agg==='ewa'?`weighted average (half-life ${Math.max(1,st.days*EWA_HALF_FRAC).toFixed(1)} days)`:st.agg==='latest'?'latest report':'worst report'} in the window; hover a band for details.</text></svg>`;
+ s+=`<div class="plg">`+['traction','flotation','water'].map(m=>`<span><b>${m[0].toUpperCase()+m.slice(1)}</b>`+C[m].map((c,i)=>`<i style="background:${c}"></i>${esc(LAB[m][i])}`).join('')+`</span>`).join('')+`<span><i style="background:${NONE}"></i>not stated / no report</span></div>`;
  el.innerHTML=s}
 function kpis(){
  const rs=D.reports.filter(vis),on=rs.filter(r=>r.cat!=='adjacent');

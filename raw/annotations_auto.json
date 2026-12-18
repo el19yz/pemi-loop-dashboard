@@ -1,5 +1,8 @@
 {
  "R": {},
  "exclude": [],
- "pending": {}
+ "pending": {
+  "84061": "API error 400",
+  "84054": "API error 400"
+ }
 }

@@ -256,6 +256,23 @@ r("84044",["TH_HALE","HALE","ZEAL_HUT","ZEACLIFF","ZEALAND","GUYOT","WBOND","BON
   1,0,2,"Very high; the Whitewall Brook crossing up Twinway from Zealand Falls Hut was 'extremely dangerous and essentially impassable' (caretaker advised against it); party bushwhacked upstream to a log crossing.",
   "Zealand Road closed (bare road walk).","","Small snow/ice patches; wet ice flows above ~3,000 ft; thawed mud.",conf="inferred",note="Trail list not given; route inferred from peaks.")
 
+# --- refresh 2026-12-21 (hand annotations while the Claude API step had no credits)
+r("84061",["TH_OBP","GREENLEAF_HUT","LAFAYETTE"],
+  "Lafayette via OBP in fresh snow: 'snowshoes were the right call'; final push up Lafayette drifted and deep. Most barebooters turned at the hut; Falling Waters barely tracked.",
+  None,3,None,"","","","Packed and unpacked powder, drifts, postholes.",note="Out-and-back on OBP.")
+r("84095",["TH_LW","OWLS"],
+  "Owl's Head via Black Pond bushwhack and Brutus. Exospikes from the start; a few inches of loose snow over mud/water, deeper higher; snowshoes very helpful on the ridge.",
+  1,2,1,"Challenging rock hops with some key rocks slightly submerged; spikes and poles helped, feet a little wet.","","","Loose powder, breakable crust, significant mud.",
+  conf="inferred",note="Bushwhack segments approximated.")
+r("84083",["TH_OBP","GREENLEAF_HUT","LAFAYETTE","LINCOLN","LHAY","TH_OBP"],
+  "Franconia Ridge loop. OBP well tracked to the hut; deep drifts around Lafayette's summit on Greenleaf and FRT; much of the ridge exposed rock. Group of six in spikes, never needed snowshoes.",
+  1,1,0,"No problems crossing Dry Brook on Falling Waters.","Parking lot icy.","One blowdown low on OBP.","Mixed ice, packed and unpacked powder, drifts near Lafayette.")
+r("84081",["TH_BASIN","LIB_TENT","LIBERTY","FLUME"],
+  "Liberty/Flume via bike path and Liberty Spring. Mostly packed snow; Exospikes up and down Liberty; deeper between Liberty and Flume, spikes or snowshoes both fine (not deep enough to posthole).",
+  1,1,0,"All running, clear rock paths across.","~3 cars at Basin lot 7:30 AM, ~10 in the afternoon.",
+  "Bike path littered with branches/small blowdowns; large 8-10 in pine down between Liberty and Flume with a herd path around it.","Packed powder; a bit deeper Liberty→Flume.")
+EXCLUDE |= {"84054"}  # Franconia Falls / Black Pond, stayed below 2,000 ft; no loop section
+
 # Snow line / traction-switch elevation (ft) as stated in each report (ascending, where traction went on or snow/ice began)
 SNOWLINE = {"84044":3000,"84029":3500,"83994":2700,"83884":3600,"83883":4000,"83851":3000,"83843":3000,"83815":3400,
             "83740":4100,"83743":4000,"83727":3900,"83720":4000,"83700":3800,"83678":4000,"83671":3000}

@@ -11,6 +11,7 @@ ALIAS = {
  "beaver xc trail":"Beaver XC Ski Trail","n twin trail":"North Twin Trail",
  "lend-a-hand trail":"Lend-a-Hand Trail","owls head path":"Owls Head Path",
  "old osseo trail":"Old Osseo Trail (abandoned)",
+ "obp":"Old Bridle Path","frt":"Franconia Ridge Trail","lst":"Liberty Spring Trail",
 }
 EXTRA = {"East Side Trail":["East Side Road"],
          "Thoreau Falls Trail":["Thoreau Falls Trail (Bridge Removed 2019)"],

@@ -197,6 +197,8 @@ def llm(client, rep):
         return None, f'API connection error: {e}'
     except anthropic.APIStatusError as e:
         print('Claude API error', e.status_code, getattr(e, 'message', str(e))[:500])
+        if 'credit balance' in str(getattr(e, 'message', '')):
+            return None, 'Claude API account is out of credits'
         return None, f'API error {e.status_code}'
     if r.stop_reason == 'refusal':
         return None, 'model declined'

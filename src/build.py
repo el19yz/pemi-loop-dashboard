@@ -27,6 +27,8 @@ def route(rep, a, g, verbose=False):
     if 'Gale River Trail' in allowed: allowed.add('Garfield Ridge Trail')
     if allowed & {'East Side Trail','Bondcliff Trail','Lincoln Woods Trail'} and a['route'][0]=='TH_LW' or a['route'][-1]=='TH_LW':
         allowed |= {'Lincoln Woods Trail','East Side Road','East Side Trail','Wilderness Trail'}
+    if a.get('allow_all'):  # rough auto-annotation: trail names unreadable, take shortest maintained-trail path
+        allowed |= {n for n in g.names if not re.search(r'bushwhack|abandoned|removed', n, re.I)}
     route=[('TH_BASIN' if w=='TH_WH' else w) for w in a['route']]
     lines=[]; total=0; snapped=[]
     for w in route:

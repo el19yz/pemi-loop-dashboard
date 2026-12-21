@@ -9,7 +9,10 @@ is not excluded, and has no automatic annotation yet:
 2. Otherwise, if ANTHROPIC_API_KEY is set: ask Claude Haiku 5.5 for the annotation as JSON
    (schema-constrained), then route it the same way. A report Claude marks as not
    loop-relevant is excluded.
-3. Otherwise (no key, API error, or routing still fails) the report is listed as pending.
+3. Otherwise (no key, API error, or Claude's route fails) rough(): a lenient keyword pass that
+   skips unknown peaks, guesses the trailhead, reads gear from the structured fields and falls back
+   to the shortest maintained-trail path. Reports with no loop peaks are excluded. Marked 'rough'.
+4. Only if even that cannot route is the report listed as pending.
 
 Results go to raw/annotations_auto.json: {"R": {id: annotation}, "exclude": [ids], "pending": {id: reason}}.
 Manual entries in annotations.py always win. Re-running retries pending reports.
@@ -152,6 +155,116 @@ def rules(rep):
                 trails_override=None, auto='rules', snowline_ft=snowline(rep.get('Comments'))), None
 
 
+
+def _neg(body, word):
+    """True if every mention of `word` in body sits in a negated clause."""
+    hits = [m.start() for m in re.finditer(word, body, re.I)]
+    if not hits:
+        return False
+    return all(re.search(r"\b(no|not|didn'?t|did not|never|without|wasn'?t|weren'?t|don'?t|unnecessary|no need)\b[^.;!?]{0,40}$",
+                         body[max(0, h - 45):h], re.I) for h in hits)
+
+
+def order_peaks(start, keys, end=None):
+    """Visit order minimising straight-line distance from start (to end, if given): greedy + 2-opt."""
+    order, left, cur = [], list(keys), WP[start]
+    while left:
+        nxt = min(left, key=lambda k: hav(cur, WP[k])); order.append(nxt); left.remove(nxt); cur = WP[nxt]
+    pts = [start] + order + ([end] if end else [])
+    length = lambda q: sum(hav(WP[a], WP[b]) for a, b in zip(q, q[1:]))
+    improved = True
+    while improved:
+        improved = False
+        for i in range(1, len(order) + 1):
+            for j in range(i + 1, len(order) + 1):
+                q = pts[:i] + pts[i:j + 1][::-1] + pts[j + 1:]
+                if length(q) < length(pts) - 1e-6:
+                    pts, improved = q, True
+        order = pts[1:len(order) + 1]
+    return order
+
+
+def rough(rep, g):
+    """Lenient fallback used when the strict rules decline and no Claude API is available.
+
+    Returns (annotation, None), ('exclude', reason) or (None, reason). Peaks that are not
+    recognised are skipped; a missing trailhead becomes the one nearest the first peak; gear,
+    snow and water are read mainly from the report's structured fields; if the listed trails
+    do not route, the shortest path over maintained trails is used. Marked conf='rough'.
+    """
+    peaks_field = re.sub(r',\s*NH\s*$', '', rep.get('Peaks', ''))
+    names = [p.strip() for p in peaks_field.split(',') if p.strip()]
+    keys = list(dict.fromkeys(k for nm in names
+                              for k in [next((key for pat, key in PEAKS if re.search(pat, nm, re.I)), None)] if k))
+    if not keys:
+        return 'exclude', 'no Pemi Loop peaks listed'
+    trails = [t.strip().lower() for t in rep.get('Trails', '').split(',') if t.strip()]
+    ths = list(dict.fromkeys(TRAILHEADS[t] for t in trails if t in TRAILHEADS))
+    if not ths:
+        ths = [min((k for k in WP if k.startswith('TH_')), key=lambda k: hav(WP[k], WP[keys[0]]))]
+    start = ths[0]
+    loop = len({t for t in trails if t in TRAILHEADS}) > 1   # e.g. Falling Waters + Old Bridle Path
+    end = ths[1] if len(ths) > 1 else (start if loop else None)
+    route = [start] + order_peaks(start, keys, end) + ([end] if end else [])
+
+    eq = (rep.get('Recommended Equipment') or '').lower()
+    surf = (rep.get('Surface Conditions') or '').lower()
+    body = text_of(rep, 'Comments', 'Recommended Equipment', 'Water Crossing Notes')
+    low = body.lower()
+    if 'crampon' in low and not _neg(body, 'crampon'):
+        traction = 3
+    elif re.search(r'\bk-?10|hillsound pro|sharp(er)? spikes|full traction', low) or re.search(r'(^|, )traction\b', eq):
+        traction = 2
+    elif 'light traction' in eq or (re.search(r'spike', low) and not _neg(body, r'spike')):
+        traction = 1
+    elif re.search(r'bare ?-?boot', low) or eq.strip() == 'none':
+        traction = 0
+    else:
+        traction = None   # not stated
+    if re.search(r'snowshoes? (were |are )?(needed|required|essential|mandatory|a must)|must have snowshoes', low):
+        flot = 3
+    elif 'snowshoe' in eq or (re.search(r'snowshoe', low) and not _neg(body, 'snowshoe')):
+        flot = 2
+    elif re.search(r'drift|posthol', surf + ' ' + low):
+        flot = 1
+    else:
+        flot = 0
+    wtxt = (rep.get('Water Crossing Notes') or '').strip()
+    wl = wtxt.lower()
+    if not wtxt or wl in ('none', 'n/a', 'na'):
+        water = None
+    elif re.search(r'\bwad(e|ed|ing)\b|high water|turned (back|around)|too high|knee deep|thigh', wl):
+        water = 2
+    elif re.search(r'\bic(y|e)\b|careful|\bwet\b|slippery|glaz', wl):
+        water = 1
+    elif re.search(r'rock ?hop|easy|low|no issue|fine|dry', wl):
+        water = 0
+    else:
+        water = None
+    a = dict(route=route,
+             summary=f"{peaks_field}. {first_sentences(rep.get('Comments'))}".strip(),
+             traction=traction, flotation=flot, water=water, water_txt=first_sentences(wtxt, 200),
+             access=first_sentences(rep.get('Parking/Access Road Notes'), 200),
+             maint=first_sentences(rep.get('Trail Maintenance Notes'), 200),
+             snow=(rep.get('Surface Conditions') or '')[:160],
+             conf='rough', note='Rough automatic placement from keywords (no AI); route and gear not reviewed.',
+             trails_override=None, auto='rough', snowline_ft=snowline(rep.get('Comments')))
+    # listed trails first, then any maintained trail, then drop waypoints that still will not route
+    for allow_all, drops in ((False, 0), (True, 0), (True, 4)):
+        a['allow_all'], a['route'] = allow_all, route[:]
+        for _ in range(drops + 1):
+            lines, _, probs = route_report(rep, a, g)
+            if lines and not probs:
+                if not allow_all:
+                    a.pop('allow_all')
+                return a, None
+            bad = {w for p in probs for w in p[1].split('->')} - {a['route'][0]}
+            if len(a['route']) - len(bad) < 2:
+                break
+            a['route'] = [w for w in a['route'] if w not in bad]
+    return None, 'could not fit the route to the trail graph'
+
+
 SYSTEM = """You annotate hiking trip reports for a Pemigewasset Loop (White Mountains, NH) conditions dashboard.
 Read the report and return the annotation JSON. Rules:
 - relevant: false only if the hike does not touch the Pemi Loop area (Franconia Ridge, Garfield, Galehead, the Twins, Guyot, Bonds, Owl's Head, Zealand, Lincoln Woods, Osseo).
@@ -250,11 +363,17 @@ def main():
                 if probs or not lines:
                     a, why2 = None, 'Claude route did not fit the trail graph: ' + '; '.join(p[2] for p in probs[:3])
             why = why2 or why
+        if a is None:
+            r2, why3 = rough(rep, g)
+            if r2 == 'exclude':
+                store['exclude'].append(rid); store['pending'].pop(rid, None)
+                print(rid, 'excluded:', why3); continue
+            a, why = r2, (why3 or why)
         if a:
             store['R'][rid] = a; store['pending'].pop(rid, None)
             print(rid, 'annotated by', a['auto'], a['route'])
         else:
-            store['pending'][rid] = why if client is not None else f'{why} (no API key set)'
+            store['pending'][rid] = why
             print(rid, 'pending:', store['pending'][rid])
     # drop entries that have aged out of the window
     inwin = {r['id'] for r in reports if iso(r['Date of Hike']) >= CUTOFF}

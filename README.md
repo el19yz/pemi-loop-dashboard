@@ -16,8 +16,10 @@ Trail geometry from OpenStreetMap contributors.
    (Python port of `src/scrape_snippet.js`; e-mail addresses are not stored).
 2. `src/auto_annotate.py` annotates new reports. Keyword rules handle the clear cases (peaks and
    trailheads recognised, no negated or conflicting gear statements, route fits the trail graph).
-   The rest go to Claude Haiku 5.5 if the `ANTHROPIC_API_KEY` repository secret is set; otherwise
-   they are listed on the site as "not yet on the map". Results: `raw/annotations_auto.json`.
+   The rest get a rough keyword pass (unknown peaks skipped, trailhead guessed, gear read from the
+   report's structured fields, shortest maintained-trail path if the listed trails don't route),
+   shown with an "auto-annotated (rough)" tag; reports with no loop peaks are excluded. The workflow
+   runs with `--no-llm`; the optional Claude Haiku step (see the comment in `refresh.yml`) is off. Results: `raw/annotations_auto.json`.
    Hand annotations in `src/annotations.py` always take precedence.
 3. `src/refresh.py build` fetches weather, routes reports, drops reports older than 30 days, and
    writes `site/data.json`, which is committed and deployed to Pages.

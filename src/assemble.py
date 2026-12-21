@@ -118,6 +118,18 @@ from annotations import PENDING
 _store={r['id']:r for r in json.load(open('raw/reports.json'))}
 pending=[dict(id=k,reason=v,peaks=_store[k].get('Peaks','').replace(', NH',''),date=pdate(_store[k]['Date of Hike']),
               url='https://www.newenglandtrailconditions.com/nh/viewreport.php?entryid='+k) for k,v in PENDING.items() if k in _store]
-data=dict(pending=pending,scraped_at=scraped,caltopo=extra_ct,generated=TODAY.isoformat(),window=[CUT,max((r['date'] for r in reps),default=CUT)],loop=loop,reports=reps,context=ctx,bg=bg,peaks=pk,water=water,weather=wx)
+# trailheads: (key, label, trails served, label direction on the map; None = hover only)
+TH=[('TH_LW','Lincoln Woods TH','Lincoln Woods Trail, Osseo Trail (Kancamagus Hwy)','right'),
+    ('TH_WH','Whitehouse TH','Liberty Spring Trail, Flume Slide Trail via Whitehouse Trail / bike path','left'),
+    ('TH_BASIN','The Basin','Franconia Notch bike path to Liberty Spring Trail',None),
+    ('TH_OBP','Lafayette Place TH','Old Bridle Path, Falling Waters Trail','left'),
+    ('TH_SKOOK','Skookumchuck TH','Skookumchuck Trail (Rt 3)','left'),
+    ('TH_GARF','Garfield Trail TH','Garfield Trail (Gale River Rd)','left'),
+    ('TH_GALE','Gale River TH','Gale River Trail','top'),
+    ('TH_NTWIN','North Twin TH','North Twin Trail (Haystack Rd)','right'),
+    ('TH_ZEAL','Zealand Trail TH','Zealand Trail (Zealand Rd)','right'),
+    ('TH_HALE','Hale Brook TH','Hale Brook Trail (Zealand Rd)','left')]
+trailheads=[dict(n=n,trails=t,dir=d,lat=WP[k][0],lon=WP[k][1]) for k,n,t,d in TH]
+data=dict(trailheads=trailheads,pending=pending,scraped_at=scraped,caltopo=extra_ct,generated=TODAY.isoformat(),window=[CUT,max((r['date'] for r in reps),default=CUT)],loop=loop,reports=reps,context=ctx,bg=bg,peaks=pk,water=water,weather=wx)
 s=json.dumps(data,separators=(',',':'),ensure_ascii=False).replace('<','\\u003c')
 open('data.json','w').write(s); print(len(s)//1024,'KB')

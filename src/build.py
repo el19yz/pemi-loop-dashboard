@@ -14,7 +14,7 @@ def route(rep, a, g, verbose=False):
     allowed=g.resolve(trails)
     if any('bike' in t.lower() for t in trails) or a['route'][0] in ('TH_BASIN',): allowed.add('Franconia Notch Bike Path')
     if '83747' == rep['id']: allowed.add('Old Osseo Trail (abandoned)')
-    if rep['id'] in ('83955','83755','84095'): allowed |= {'Brutus Bushwhack','Black Pond Bushwhack','Black Pond Trail','Lincoln Brook Trail','Franconia Brook Trail','Owls Head Path','Lincoln Woods Trail'}
+    if rep['id'] in ('83955','83755','84095','84017'): allowed |= {'Brutus Bushwhack','Black Pond Bushwhack','Black Pond Trail','Lincoln Brook Trail','Franconia Brook Trail','Owls Head Path','Lincoln Woods Trail'}
     if rep['id']=='83770': allowed |= {'Ethan Pond Trail','Thoreau Falls Trail','Thoreau Falls Trail (Bridge Removed 2019)'}
     if rep['id'] in ('83852',): allowed |= {'Twinway','Zealand Trail','Lend-a-Hand Trail','Hale Brook Trail'}
     if rep['id'] in ('83843','83639','83948','84061'): allowed |= {'Old Bridle Path','Greenleaf Trail','Franconia Ridge Trail'}

@@ -43,6 +43,9 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;bord
 .fresh.ok{color:var(--mut);font-weight:400;opacity:.65}.fresh.ok .btn{background:transparent;color:var(--mut);border:1px solid var(--line)}
 details{padding:8px 18px;font-size:13px;color:var(--mut)}
 button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.th{background:#0a5cff;color:#fff;border:2px solid #fff;border-radius:3px;font:700 9px/10px sans-serif;text-align:center;box-shadow:0 0 2px #0006}
+.leaflet-tooltip.thlab{background:rgba(255,255,255,.85);border:0;box-shadow:none;padding:0 3px;font-size:11px;color:#0a3d91;font-weight:600}
+.leaflet-tooltip.thlab:before{display:none}
 </style>
 </head>
 <body>
@@ -261,8 +264,9 @@ async function init(){
  const pg=L.layerGroup().addTo(map);for(const p of D.caltopo.polys)L.polygon(p.c,{color:'#7b1fa2',weight:1.5,dashArray:'4 4',fillOpacity:.06}).bindTooltip(`Slow section: ${esc(p.t)}`).addTo(pg);
  layers.loop=L.layerGroup().addTo(map);layers.rep=L.layerGroup().addTo(map);layers.ctx=L.layerGroup().addTo(map);layers.hl=L.layerGroup().addTo(map);
  const mk=L.layerGroup().addTo(map);
- for(const m of D.caltopo.markers){const park=m.sym==='circle-p',x=m.sym==='circle-x';
+ for(const m of D.caltopo.markers){const park=m.sym==='circle-p',x=m.sym==='circle-x';if(park&&/lincoln woods/i.test(m.t))continue;
   L.circleMarker([m.lat,m.lon],{radius:park?7:5,color:'#fff',weight:2,fillColor:park?'#0a5cff':x?'#00796b':m.sym==='pin'?'#7b1fa2':'#14171c',fillOpacity:1}).bindTooltip(`<b>${esc(m.t)}</b>${m.desc?'<br>'+esc(m.desc):''}`,{permanent:!park&&m.sym==='point',direction:'right',className:'',opacity:.85}).addTo(mk)}
+ for(const t of D.trailheads||[])L.marker([t.lat,t.lon],{icon:L.divIcon({className:'th',html:'P',iconSize:[14,14]})}).bindTooltip(t.dir?esc(t.n):`<b>${esc(t.n)}</b><br>${esc(t.trails)}`,t.dir?{permanent:true,direction:t.dir,className:'thlab',offset:t.dir==='left'?[-6,0]:t.dir==='right'?[6,0]:[0,-6]}:{}).bindPopup(`<b>${esc(t.n)}</b><br>${esc(t.trails)}`).addTo(mk);
  for(const w of D.water)L.circleMarker([w.lat,w.lon],{radius:7,color:w.status.startsWith('unsure')?'#00796b':'#0a5cff',weight:2,dashArray:w.status.startsWith('unsure')?'2 2':null,fillColor:'#fff',fillOpacity:.9}).bindTooltip(`<div class="tip"><h4>Water: ${esc(w.n)}</h4>Status: <b>${esc(w.status)}</b><br>${esc(w.note)}</div>`,{className:'tip'}).addTo(mk);
  for(const [id,k] of [['mode','mode'],['agg','agg']])$(id).onchange=e=>{st[k]=e.target.value;draw()};
 $('adj').onchange=e=>{st.adj=e.target.checked;draw()};$('ctx').onchange=e=>{st.ctx=e.target.checked;draw()};

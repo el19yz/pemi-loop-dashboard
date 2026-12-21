@@ -1,5 +1,86 @@
 {
- "R": {},
+ "R": {
+  "84119": {
+   "route": [
+    "TH_GARF",
+    "GARFIELD"
+   ],
+   "summary": "Garfield. Road walk was pleasant, thanks to the assist from a snowmobile or two that packed down some of the recent snow.",
+   "traction": 1,
+   "flotation": 2,
+   "water": 0,
+   "water_txt": "Water is flowing fast and free, with rock-hopping hampered by iced-over stones. Took some extra time to find a good line, but we made it without incident.",
+   "access": "Parked near the gate with no issues.",
+   "maint": "Evergreen blowdown in the first 1/10 mile of the trail (hemlock?) that can be circumvented. No other obvious issues.",
+   "snow": "Snow - Packed Powder/Loose Granular, Standing/Running Water on Trail, Snow/Ice - Frozen Granular",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
+  },
+  "84117": {
+   "route": [
+    "TH_OBP",
+    "LAFAYETTE"
+   ],
+   "summary": "Mt. Lafayette. Loose snow on Greenleaf until the hut, then packed in very well. Didn't need spikes until past the hut on the way up, but definitely needed them on the way down.",
+   "traction": 2,
+   "flotation": 0,
+   "water": null,
+   "water_txt": "",
+   "access": "Plenty of parking at Cannon Tramway",
+   "maint": "",
+   "snow": "Snow - Packed Powder/Loose Granular, Snow - Unpacked Powder",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84118": {
+   "route": [
+    "TH_ZEAL",
+    "ZEACLIFF",
+    "ZEALAND"
+   ],
+   "summary": "Zeacliff, Zealand Mountain. Our group of four broke the trail on Saturday from Zealand Falls Hut to Zeacliff and Mount Zealand. Snowshoes all the way, wouldn\u2019t recommend going without. Between 1\u20131.5 feet of powder and some snow drifts.",
+   "traction": null,
+   "flotation": 2,
+   "water": 0,
+   "water_txt": "Crossing Whitewall Brook close to Zealand Falls Hut was easy, not frozen over, a couple of rocks to walk over.",
+   "access": "",
+   "maint": "",
+   "snow": "Snow - Packed Powder/Loose Granular, Snow - Unpacked Powder, Snow - Drifts, Snow/Ice - Small Patches",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84114": {
+   "route": [
+    "TH_NTWIN",
+    "NTWIN",
+    "STWIN"
+   ],
+   "summary": "North Twin, South Twin. Two of us went out and back to bag the Twins for our second grids. It was not an easy day, so I\u2019m glad we could team up to take turns breaking it out.",
+   "traction": 1,
+   "flotation": 2,
+   "water": 1,
+   "water_txt": "Lots of small streams made for clumping on the snowshoes. The difficult river crossing was on submerged rocks. Trash bags were used, but one of us slipped and fell in the water and got a little wet.",
+   "access": "Dropped one car at Beaver Brook just as a backup plan and started from 7 Dwarves. Not many people out for a Saturday.",
+   "maint": "We did some sawing and clearing of over a dozen minor blowdowns across the first mile of trail. There weren\u2019t too many higher up surprisingly.",
+   "snow": "Wet Trail, Snow - Unpacked Powder, Standing/Running Water on Trail",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
+  }
+ },
  "exclude": [],
  "pending": {}
 }

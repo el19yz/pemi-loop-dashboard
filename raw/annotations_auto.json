@@ -79,6 +79,28 @@
    "trails_override": null,
    "auto": "rough",
    "snowline_ft": null
+  },
+  "84124": {
+   "route": [
+    "TH_OBP",
+    "LHAY",
+    "LINCOLN",
+    "LAFAYETTE",
+    "TH_OBP"
+   ],
+   "summary": "Mt. Lafayette, North Lincoln, Mt. Lincoln, Little Haystack. Old Bridle seemed to be the more popular trail. I saw about 30 people coming down as I headed up at 1:00 pm on a fine Sunday.",
+   "traction": 3,
+   "flotation": 2,
+   "water": 0,
+   "water_txt": "One easy crossing on FW. None on OB.",
+   "access": "",
+   "maint": "A couple of small trees causing walkarounds. I should\u2019ve brought the saw.",
+   "snow": "Snow - Trace/Minimal Depth, Snow - Packed Powder/Loose Granular",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
   }
  },
  "exclude": [],

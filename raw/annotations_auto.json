@@ -101,6 +101,26 @@
    "trails_override": null,
    "auto": "rough",
    "snowline_ft": null
+  },
+  "84126": {
+   "route": [
+    "TH_GARF",
+    "GARFIELD"
+   ],
+   "summary": "Mt Garfield. I was up at 3:30am to get this one done and be back home in time for an appointment. It worked well because I made it to the trailhead before the snow really started too which was nice.",
+   "traction": 1,
+   "flotation": 2,
+   "water": 1,
+   "water_txt": "With care, I was able to rock hop/use ice to get across all the crossings. I checked every foot placement carefully. It helps that I am a lightweight.",
+   "access": "I was the first car in the winter parking area early this morning. The snow hadn't really started yet, so the Pupmobile was able to cruise in.",
+   "maint": "There is a new little guy blocking the trail less .2 in from the trailhead. He's an easy stepover.",
+   "snow": "Ice - Black, Ice - Blue, Snow - Unpacked Powder, Standing/Running Water on Trail, Snow/Ice - Frozen Granular, Mud - Minor/Avoidable, Snow - Wet/Sticky",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": 3500,
+   "allow_all": true
   }
  },
  "exclude": [],

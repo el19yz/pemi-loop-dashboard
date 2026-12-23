@@ -121,6 +121,172 @@
    "auto": "rough",
    "snowline_ft": 3500,
    "allow_all": true
+  },
+  "84146": {
+   "route": [
+    "TH_OBP",
+    "LAFAYETTE"
+   ],
+   "summary": "Lafayette. Started my ascent at about 0515 from parking area. At 2200 I switched to snowshoes. I made the switch because the snow was powder/sand quality. Every step i took felt like stepping in sand.",
+   "traction": null,
+   "flotation": 2,
+   "water": null,
+   "water_txt": "",
+   "access": "",
+   "maint": "",
+   "snow": "Snow - Packed Powder/Loose Granular, Snow - Unpacked Powder, Snow/Ice - Postholes",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84145": {
+   "route": [
+    "TH_BASIN",
+    "FLUME"
+   ],
+   "summary": "Flume. 4-8 inches of soft fluff today on Osseo. I wore snowshoes for almost all of Osseo. Probably not necessary for tomorrow unless you really like them. Spikes should be fine.",
+   "traction": 1,
+   "flotation": 2,
+   "water": null,
+   "water_txt": "",
+   "access": "Lincoln Woods is plowed, only 1/4 full today at 11:00",
+   "maint": "One new blow down, laying along the trail. Easy to walk by. It could be moved off the trail by two people. Several old blow downs, able to be stepped over, climbed over, or walked around.",
+   "snow": "Snow - Packed Powder/Loose Granular, Snow - Unpacked Powder",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84144": {
+   "route": [
+    "TH_BASIN",
+    "FLUME"
+   ],
+   "summary": "Flume. 4-8 inches of soft fluff today on Osseo. I wore snowshoes for almost all of Osseo. Probably not necessary for tomorrow unless you really like them. Spikes should be fine.",
+   "traction": 1,
+   "flotation": 2,
+   "water": null,
+   "water_txt": "",
+   "access": "Lincoln Woods is plowed, only 1/4 full today at 11:00",
+   "maint": "One new blow down, laying along the trail. Easy to walk by. It could be moved off the trail by two people. Several old blow downs, able to be stepped over, climbed over, or walked around.",
+   "snow": "Snow - Packed Powder/Loose Granular, Snow - Unpacked Powder",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84141": {
+   "route": [
+    "TH_LW",
+    "FLUME",
+    "TH_LW"
+   ],
+   "summary": "Mt. Flume. 4-8 inches of soft fluff today on Osseo. I wore snowshoes for almost all of Osseo. Probably not necessary for tomorrow unless you really like them. Spikes should be fine.",
+   "traction": 1,
+   "flotation": 2,
+   "water": null,
+   "water_txt": "",
+   "access": "Lincoln Woods is plowed, only 1/4 full today at 11:00",
+   "maint": "One new blow down, laying along the trail. Easy to walk by. It could be moved off the trail by two people. Several old blow downs, able to be stepped over, climbed over, or walked around.",
+   "snow": "Snow - Packed Powder/Loose Granular, Snow - Unpacked Powder",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
+  },
+  "84140": {
+   "route": [
+    "TH_OBP",
+    "LHAY",
+    "LINCOLN",
+    "TRUMAN",
+    "LAFAYETTE",
+    "TH_OBP"
+   ],
+   "summary": "Mt. Lafayette, Mt. Truman, Mt. Lincoln, Little Haystack Mountain. What a day to grab the Franconia Ridge! We went clockwise (up OBP, down FW) to keep the winds at our backs. From the trailhead to the hut, we wore snowshoes.",
+   "traction": 1,
+   "flotation": 2,
+   "water": 0,
+   "water_txt": "New Falling Waters Trail avoids all but the very last one, which is currently running low.",
+   "access": "The lot was half plowed, half not...but the snow isn't deep. You can park on the unplowed part without issues unless your car has almost no clearance.",
+   "maint": "No major blowdowns. New Falling Waters Trail is in use. I wasn't expecting to like it, but I really did! Thanks to all who worke on it--very cool re-route!",
+   "snow": "Snow - Packed Powder/Loose Granular, Snow - Drifts",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
+  },
+  "84137": {
+   "route": [
+    "TH_LW",
+    "OWLS"
+   ],
+   "summary": "Owl's Head. I wore snowshoes door to door.. Ken and John decided on spikes for the descent of Brutus\u2026 water in the usual spots\u2026 some drifts on the ridge where snowshoes were helpful\u2026 it\u2019s packed out enough that if you choose OH tomo\u2026",
+   "traction": 1,
+   "flotation": 2,
+   "water": 1,
+   "water_txt": "All 3 crossings were manageable with traction.. rocks had a layer of snow/ice",
+   "access": "",
+   "maint": "Trail Maintainer.. Lincoln Brook has about 12 trees down\u20266\u201d to 1.5\u2019",
+   "snow": "Wet Trail, Snow - Packed Powder/Loose Granular, Standing/Running Water on Trail, Snow - Drifts, Mud - Minor/Avoidable, Snow/Ice - Small Patches",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84129": {
+   "route": [
+    "TH_OBP",
+    "LHAY",
+    "LINCOLN",
+    "TRUMAN",
+    "LAFAYETTE",
+    "TH_OBP"
+   ],
+   "summary": "Mt. Lafayette, Mt. Truman, Mt. Lincoln, Little Haystack Mountain. It's usually a good day when you yell \"WOOOOOO!\" into the wind like a mid 1990s Ric Flair trying to rile up PPV audiences live at the Omni in Atlanta, GA.",
+   "traction": 1,
+   "flotation": 2,
+   "water": 1,
+   "water_txt": "The one or two exposed crossings can be stepped across. At no point did I think \"man, I wish I had to risk life and limb climbing down a frozen, slippery waterfall due to a trail maker's choice from 1\u2026",
+   "access": "10 cars around 7am. Twice that later in the day, but still plenty of parking.",
+   "maint": "Two minor blow downs on either side of the hut, but it was a bit too windy to write them down. Both are easily avoided.",
+   "snow": "Snow - Packed Powder/Loose Granular, Snow - Unpacked Powder, Snow - Drifts",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
+  },
+  "84125": {
+   "route": [
+    "TH_NTWIN",
+    "HALE"
+   ],
+   "summary": "Mt. Hale. There were two of us today and we were the only ones on trail. The snow is about 12-15 inches in depth, heavy and wet. Constant balling under the snowshoes made the trek exhausting.",
+   "traction": null,
+   "flotation": 2,
+   "water": 0,
+   "water_txt": "easy crossings",
+   "access": "Seven Dwarfs $10 fee",
+   "maint": "About 4 blowdowns to climb over but its an unmaintained trail",
+   "snow": "Snow - Wet/Sticky",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
   }
  },
  "exclude": [],

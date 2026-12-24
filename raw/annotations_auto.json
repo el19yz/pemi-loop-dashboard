@@ -287,6 +287,46 @@
    "auto": "rough",
    "snowline_ft": null,
    "allow_all": true
+  },
+  "84155": {
+   "route": [
+    "TH_LW",
+    "OWLS"
+   ],
+   "summary": "Owl's Head. This trail report will self destruct this evening with the storm coming through. Thanks to Captain Chris' report we left our snowshoes in our vehicles and wore spikes from car to car.",
+   "traction": 1,
+   "flotation": 2,
+   "water": 0,
+   "water_txt": "Easily rock hoppable. 3 of us wore spikes, 1 barebooted with care",
+   "access": "Not a lot of vehicles in the lot. When we came out it was just our 4 cars left",
+   "maint": "Look at Captain Chris trail report from yesterday",
+   "snow": "Wet Trail, Snow - Packed Powder/Loose Granular, Ice - Breakable Crust, Snow - Unpacked Powder, Standing/Running Water on Trail, Mud - Minor/Avoidable, Snow - We",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84150": {
+   "route": [
+    "TH_LW",
+    "OWLS"
+   ],
+   "summary": "Owl's Head. Owl's Head offered up 24 great hours for White Mountain All Stars to chat, rub elbows and help each other out! First TJ and Capt Chris each went out in separate groups on Tuesday and broke out the trail really well.",
+   "traction": 1,
+   "flotation": 0,
+   "water": 1,
+   "water_txt": "Two of the three big crossings are easy, but the second takes some careful foot placement to avoid a wet foot. You can do it.",
+   "access": "Plenty of spots all day",
+   "maint": "A few blowdowns that are easy to avoid but will need work: 0.9 just after improved trail - 6\" step over 2.2 miles into Lincoln Woods - 12\" duck under at head level 6.32 miles in (between crossing 1 an\u2026",
+   "snow": "Snow - Packed Powder/Loose Granular, Ice - Breakable Crust, Snow - Unpacked Powder, Mud - Minor/Avoidable",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
   }
  },
  "exclude": [],

@@ -327,6 +327,44 @@
    "auto": "rough",
    "snowline_ft": null,
    "allow_all": true
+  },
+  "84160": {
+   "route": [
+    "TH_HALE",
+    "HALE"
+   ],
+   "summary": "Hale. Trail was very wet and doable in bare boots. There was a mix of 2 inch sticky and powdery snow and significant sections where the trail was a small stream. Water crossings were tricky.",
+   "traction": 1,
+   "flotation": 1,
+   "water": 1,
+   "water_txt": "Hale Brook was roaring. Expect to get a bit wet at two intersections. We stepped through 8 inch deep water and had to walk through a splashing small waterfall on the trail.",
+   "access": "",
+   "maint": "",
+   "snow": "Wet Trail, Snow - Packed Powder/Loose Granular, Wet/Slippery Rock, Standing/Running Water on Trail, Mud - Minor/Avoidable, Snow - Wet/Sticky",
+   "conf": "listed",
+   "note": "Automatically annotated from keywords; not reviewed.",
+   "trails_override": null,
+   "auto": "rules",
+   "snowline_ft": null
+  },
+  "84159": {
+   "route": [
+    "TH_HALE",
+    "HALE"
+   ],
+   "summary": "Hale. Trail was very wet and doable in bare boots. There was a mix of 2 inch sticky and powdery snow and significant sections where the trail was a small stream. Water crossings were tricky.",
+   "traction": 1,
+   "flotation": 1,
+   "water": 1,
+   "water_txt": "Hale Brook was roaring. Expect to get a bit wet at two intersections. We stepped through 8 inch deep water and had to walk through a splashing small waterfall on the trail.",
+   "access": "",
+   "maint": "",
+   "snow": "Wet Trail, Snow - Packed Powder/Loose Granular, Wet/Slippery Rock, Standing/Running Water on Trail, Mud - Minor/Avoidable, Snow - Wet/Sticky",
+   "conf": "listed",
+   "note": "Automatically annotated from keywords; not reviewed.",
+   "trails_override": null,
+   "auto": "rules",
+   "snowline_ft": null
   }
  },
  "exclude": [],

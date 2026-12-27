@@ -365,6 +365,45 @@
    "trails_override": null,
    "auto": "rules",
    "snowline_ft": null
+  },
+  "84171": {
+   "route": [
+    "TH_GARF",
+    "GARFIELD"
+   ],
+   "summary": "Mt Garfield. It was a wet and icy and slushy and leaf strewn trail, and microspikes were perfect for the day. Ice balls for all! The blowdowns were not terrible, the company stellar.",
+   "traction": 1,
+   "flotation": 0,
+   "water": 0,
+   "water_txt": "We took the herd path and snowmobile trail to avoid the major water crossings. Smaller crossings were easy to rock hop.",
+   "access": "Plenty of spots open in the winter lot",
+   "maint": "Lots of blowdowns and small branches on trail. All were fine to step over or maneuver around",
+   "snow": "Ice - Black, Snow - Trace/Minimal Depth, Wet Trail, Wet/Slippery Rock, Ice - Breakable Crust, Standing/Running Water on Trail, Snow/Ice - Frozen Granular, Snow ",
+   "conf": "listed",
+   "note": "Automatically annotated from keywords; not reviewed.",
+   "trails_override": null,
+   "auto": "rules",
+   "snowline_ft": null
+  },
+  "84167": {
+   "route": [
+    "TH_BASIN",
+    "LIBERTY"
+   ],
+   "summary": "Liberty and Flume. All the snowpack on the trail from last week is gone. The trail is pretty bare and Liberty Springs was like a waterfall until about 3000 ft. Then it turned to thin ice with a sprinkle of snow.",
+   "traction": 1,
+   "flotation": 0,
+   "water": 2,
+   "water_txt": "Ones major crossing was tricky because of high water levels and icy rocks. Waterproof shoes saved the day.",
+   "access": "Basin parking lot has few spots at 8:30 in the morning",
+   "maint": "Few blowdowns but easily passable",
+   "snow": "Ice - Black, Wet Trail, Wet/Slippery Rock, Ice - Breakable Crust, Standing/Running Water on Trail, Snow/Ice - Frozen Granular, Mud - Significant, Leaves - Signi",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": 3000,
+   "allow_all": true
   }
  },
  "exclude": [],

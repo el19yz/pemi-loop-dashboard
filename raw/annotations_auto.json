@@ -404,6 +404,65 @@
    "auto": "rough",
    "snowline_ft": 3000,
    "allow_all": true
+  },
+  "84196": {
+   "route": [
+    "TH_OBP",
+    "LAFAYETTE"
+   ],
+   "summary": "Mt. Lafayette. The first 1.5 miles were fine, and bare boots were enough. Then I hit an icy trail all the way to the summit of Mt. Lafayette and I used microspikes.",
+   "traction": 1,
+   "flotation": 0,
+   "water": null,
+   "water_txt": "",
+   "access": "",
+   "maint": "New stairs were installed around the 1.80-mile mark, and there are a couple of blowdowns.",
+   "snow": "Ice - Black, Snow - Trace/Minimal Depth",
+   "conf": "listed",
+   "note": "Automatically annotated from keywords; not reviewed.",
+   "trails_override": null,
+   "auto": "rules",
+   "snowline_ft": null
+  },
+  "84193": {
+   "route": [
+    "TH_GALE",
+    "NTWIN",
+    "STWIN",
+    "GALEHEAD"
+   ],
+   "summary": "Galehead Mountain, South Twin Mountain, North Twin Mountain. The trails were a mix of standing water, snow, and icy rocks. There was some hard thick ice out there as well. I used a combination of dull rock spikes and new sharp micrspikes. Snowshoes would have been useless.",
+   "traction": 1,
+   "flotation": 2,
+   "water": 0,
+   "water_txt": "They were all easy.",
+   "access": "I parked at the five corners and walked gale river road.",
+   "maint": "There were branches down everywhere on gale river trail. Several large trees leaning over at the start of the frost trail.",
+   "snow": "Ice - Black, Snow - Trace/Minimal Depth, Wet Trail, Ice - Blue, Wet/Slippery Rock, Standing/Running Water on Trail",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
+  },
+  "84179": {
+   "route": [
+    "TH_WH",
+    "LIBERTY"
+   ],
+   "summary": "Mt. Liberty. Unexpected clear day to sit atop Liberty and enjoy little to no wind. Liberty Springs Trail is a mess. It's a streams in some spots, rivilets in others, washout with rocks in others. Higher up, it is icy and boney.",
+   "traction": 1,
+   "flotation": 0,
+   "water": 1,
+   "water_txt": "The large (third) crossing is difficult. There is basically one line of rocks, with one submerged, on which to make it across. Wore spikes, because rocks are very slippery.",
+   "access": "Parked at The Basin lot.",
+   "maint": "Most problalematic blowdown is a fir just below the campsite spur.",
+   "snow": "Ice - Black, Wet Trail, Wet/Slippery Rock, Ice - Breakable Crust, Standing/Running Water on Trail, Snow/Ice - Frozen Granular, Mud - Minor/Avoidable, Mud - Sign",
+   "conf": "listed",
+   "note": "Automatically annotated from keywords; not reviewed.",
+   "trails_override": null,
+   "auto": "rules",
+   "snowline_ft": null
   }
  },
  "exclude": [],

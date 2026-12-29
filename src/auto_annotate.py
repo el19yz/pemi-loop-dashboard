@@ -56,6 +56,8 @@ TRAILHEADS = {
 NEG = re.compile(r"\b(no|not|didn'?t|did not|never|without|wasn'?t|weren'?t|don'?t|unnecessary|no need)\b[^.;!?]{0,40}"
                  r"\b(spikes?|microspikes?|crampons?|snowshoes?|traction|posthol\w*)"
                  r"|\b(spikes?|crampons?|snowshoes?|traction)\b[^.;!?]{0,30}\b(didn'?t|did not|never|not)\b"
+                 r"|\b(spikes?|crampons?|snowshoes?)\b[^.;!?]{0,40}\b(useless|unnecessary|overkill)\b"
+                 r"|left (our|my|the|their) (spikes?|crampons?|snowshoes?)"
                  r"|free ride|got a ride|if (you|your) prefer|optional|overkill", re.I)
 
 
@@ -156,13 +158,25 @@ def rules(rep):
 
 
 
+NEG_BEFORE = re.compile(r"\b(no|not|didn'?t|did not|never|without|wasn'?t|weren'?t|don'?t|unnecessary|no need|"
+                        r"left (our|my|the|their)|no one|nobody|instead of)\b[^.;!?]{0,40}$", re.I)
+NEG_AFTER = re.compile(r"^[^.;!?]{0,40}\b(useless|unnecessary|not (needed|necessary|required)|overkill|"
+                       r"(were|was|are|is)n'?t (needed|necessary|required)|stayed (in|on)|in (the|our|my) (car|vehicle|pack)s?|"
+                       r"never came out|not used)\b", re.I)
+HYPO_BEFORE = re.compile(r"\b(may|might|could|would|if)\b[^.;!?]{0,25}$", re.I)
+HYPO_AFTER = re.compile(r"^\w*[^.;!?\w]{1,3}(may|might|could|would)\b", re.I)
+
+
 def _neg(body, word):
-    """True if every mention of `word` in body sits in a negated clause."""
-    hits = [m.start() for m in re.finditer(word, body, re.I)]
+    """True if every mention of `word` in body is negated ('no snowshoes', 'snowshoes would have been
+    useless', 'left our snowshoes in the car') or hypothetical ('crampons may work too')."""
+    hits = [m for m in re.finditer(word, body, re.I)]
     if not hits:
         return False
-    return all(re.search(r"\b(no|not|didn'?t|did not|never|without|wasn'?t|weren'?t|don'?t|unnecessary|no need)\b[^.;!?]{0,40}$",
-                         body[max(0, h - 45):h], re.I) for h in hits)
+    def off(m):
+        pre, post = body[max(0, m.start() - 45):m.start()], body[m.end():m.end() + 60]
+        return bool(NEG_BEFORE.search(pre) or NEG_AFTER.search(post) or HYPO_BEFORE.search(pre) or HYPO_AFTER.search(post))
+    return all(off(m) for m in hits)
 
 
 def order_peaks(start, keys, end=None):
@@ -223,7 +237,7 @@ def rough(rep, g):
         traction = None   # not stated
     if re.search(r'snowshoes? (were |are )?(needed|required|essential|mandatory|a must)|must have snowshoes', low):
         flot = 3
-    elif 'snowshoe' in eq or (re.search(r'snowshoe', low) and not _neg(body, 'snowshoe')):
+    elif 'snowshoe' in eq or not _neg(body, 'snowshoe') and 'snowshoe' in low:
         flot = 2
     elif re.search(r'drift|posthol', surf + ' ' + low):
         flot = 1

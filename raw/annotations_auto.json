@@ -463,8 +463,89 @@
    "trails_override": null,
    "auto": "rules",
    "snowline_ft": null
+  },
+  "84211": {
+   "route": [
+    "TH_HALE",
+    "HALE"
+   ],
+   "summary": "Mount Hale. Zealand Road was an easy walk. Some snow covered ice on the hill heading up but other than that it was in cruising condition. Hale Brook Trail had some snow down low and about 5\u201d at the summit.",
+   "traction": 1,
+   "flotation": 1,
+   "water": 1,
+   "water_txt": "All were an easy rock hop. Some ice on the rocks but weren\u2019t a problem.",
+   "access": "Parked in winter lot on 302, lot was snow covered ice.",
+   "maint": "A few blowdowns that were duck unders or step overs.",
+   "snow": "Snow - Trace/Minimal Depth, Snow - Packed Powder/Loose Granular, Standing/Running Water on Trail, Snow - Wet/Sticky",
+   "conf": "listed",
+   "note": "Automatically annotated from keywords; not reviewed.",
+   "trails_override": null,
+   "auto": "rules",
+   "snowline_ft": null
+  },
+  "84209": {
+   "route": [
+    "TH_OBP",
+    "OWLS"
+   ],
+   "summary": "Owlshead, Mt. Martha. Thought we\u2019d get the golden ticket but alas it was not to be. We started out from the parking lot following a few sets of boot tracks in minimal snow. As the snow got deeper, so did the postholes.",
+   "traction": null,
+   "flotation": 2,
+   "water": null,
+   "water_txt": "",
+   "access": "",
+   "maint": "3-4 large blowdowns about halfway between owl & Martha that should be cut/removed.",
+   "snow": "Snow - Trace/Minimal Depth, Wet Trail, Snow - Unpacked Powder, Standing/Running Water on Trail, Snow/Ice - Frozen Granular, Mud - Minor/Avoidable, Slush",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84208": {
+   "route": [
+    "TH_OBP",
+    "LAFAYETTE"
+   ],
+   "summary": "Mt. Lafayette. Started in hillsounds that are basically rock spikes at this point. Wore them to the hut then put on snowshoes as the snow was basically sand consistency. Snow shoes helped going up the main rock pile.",
+   "traction": 1,
+   "flotation": 2,
+   "water": null,
+   "water_txt": "",
+   "access": "",
+   "maint": "",
+   "snow": "Wet Trail, Snow - Packed Powder/Loose Granular, Snow/Ice - Frozen Granular",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
+  },
+  "84202": {
+   "route": [
+    "TH_LW",
+    "FLUME",
+    "LIBERTY",
+    "TH_LW"
+   ],
+   "summary": "Mt. Flume, Mt. Liberty. Great hike today. Temps were mild. The Lincoln Woods stretch and first 2 miles of the Osseo Trail are bare. Damp in a few places but mostly a dry hike and not slippery. Trace amounts of wet snow appear around 3000'.",
+   "traction": 1,
+   "flotation": 0,
+   "water": null,
+   "water_txt": "No significant water crossings. There's one section of the Lincoln Woods trail that has poor drainage so there's water and mud that's hard to avoid. Nothing too serious though.",
+   "access": "$5 day pass. There's a working machine that takes credit cards for those not carrying cash! Saved me a trip back to town.",
+   "maint": "",
+   "snow": "Snow - Trace/Minimal Depth, Wet Trail, Mud - Minor/Avoidable, Snow - Wet/Sticky, Leaves - Significant/Slippery, Snow/Ice - Small Patches",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": 3000
   }
  },
- "exclude": [],
+ "exclude": [
+  "84199"
+ ],
  "pending": {}
 }

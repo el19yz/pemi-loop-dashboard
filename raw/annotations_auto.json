@@ -542,6 +542,25 @@
    "trails_override": null,
    "auto": "rough",
    "snowline_ft": 3000
+  },
+  "84213": {
+   "route": [
+    "TH_GARF",
+    "GARFIELD"
+   ],
+   "summary": "Mount Garfield. Trail still has lots of standing & running water in sections. Minimal snow coverage at the beginning, but 3 to 4 inches once you reach elevation.",
+   "traction": 0,
+   "flotation": 0,
+   "water": 0,
+   "water_txt": "Took bushwhack and snowmobile bridge to avoid first major river crossing. I missed the bushwhack for the second water crossing, but I was able to rock hop.",
+   "access": "I was the third car in the lot on arrival @8:30 AM",
+   "maint": "One large blown down",
+   "snow": "Snow - Trace/Minimal Depth, Wet Trail, Standing/Running Water on Trail, Snow - Wet/Sticky",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null
   }
  },
  "exclude": [

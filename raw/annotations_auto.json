@@ -561,10 +561,71 @@
    "trails_override": null,
    "auto": "rough",
    "snowline_ft": null
+  },
+  "84228": {
+   "route": [
+    "TH_LW",
+    "OWLS"
+   ],
+   "summary": "Owl's Head. Besides the slightly tricky water crossings this is a great time to get Owls Head. From Lincoln Woods until the water crossings on Lincoln Brook there was just a slight dusting of snow with minimal ice anywhere.",
+   "traction": 1,
+   "flotation": 0,
+   "water": 0,
+   "water_txt": "Still a little high but was mostly able to rock hop with some finesse. I\u2019d recommend some decent water proof boots.",
+   "access": "",
+   "maint": "Quite a few new blowdowns throughout. Nothing too significant.",
+   "snow": "Ice - Black, Snow - Trace/Minimal Depth, Wet Trail, Ice - Blue, Wet/Slippery Rock, Ice - Breakable Crust, Snow - Unpacked Powder, Standing/Running Water on Trai",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84226": {
+   "route": [
+    "TH_BASIN",
+    "LIBERTY"
+   ],
+   "summary": "Mt Liberty and Mt Flume. I was surprised by how little snow was up here. There are still rocks poking out even up high. I barebooted to the big water crossing and then donned spikes to cross and just left them on.",
+   "traction": 1,
+   "flotation": 2,
+   "water": 1,
+   "water_txt": "All were easy rock hops even for us fun sized folks. I did put on spikes before the biggest crossing only because I have my own system for that crossing and wasn't sure if some of my chosen rocks were\u2026",
+   "access": "I was the first car in the lot at the Basin this morning. There were a lot more cars there when I finished but I suspect many were from tourists going to the Basin.",
+   "maint": "There are more blowdowns this month than last month. There are a few step overs along the Liberty Springs trail. There are some on Franconia Ridge trail as well.",
+   "snow": "Ice - Black, Snow - Trace/Minimal Depth, Ice - Blue, Snow - Packed Powder/Loose Granular, Ice - Breakable Crust, Snow - Unpacked Powder, Standing/Running Water ",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": null,
+   "allow_all": true
+  },
+  "84222": {
+   "route": [
+    "TH_HALE",
+    "HALE"
+   ],
+   "summary": "Mt. Hale. It was a great day to reach 50% grid completion on Mount Hale! Zealand Road has an inch or two of snow on top of a lot of ice, though I found it pretty easy to bare boot the whole way.",
+   "traction": 1,
+   "flotation": 0,
+   "water": null,
+   "water_txt": "All pretty easily rock-hoppable",
+   "access": "Parked at the lot about a quarter mile from Zealand Rd, lots of space. It's a bit icy, just a heads up.",
+   "maint": "A couple blowdowns on Zealand Rd and a few on trail, the most significant being right at the start of Hale Brook.",
+   "snow": "Snow - Trace/Minimal Depth, Ice - Blue, Snow - Packed Powder/Loose Granular, Snow - Unpacked Powder, Standing/Running Water on Trail, Slush",
+   "conf": "rough",
+   "note": "Rough automatic placement from keywords (no AI); route and gear not reviewed.",
+   "trails_override": null,
+   "auto": "rough",
+   "snowline_ft": 3000,
+   "allow_all": true
   }
  },
  "exclude": [
-  "84199"
+  "84199",
+  "84225"
  ],
  "pending": {}
 }
